@@ -11,6 +11,7 @@ can change without notice.
 |---|---|---|
 | `data.json` | On every page | Every listed repo with its labels, stars and trend numbers, plus the label vocabulary |
 | `vitals.json` | On a repo page | Vital signs per repo: commits, releases, issue handling |
+| `briefs.json` | On a repo page | The written brief per repo: what it is, who it is for, what to know |
 | `fit.json` | On an alternatives page or a repo that replaces a product | How well each repo replaces a paid product |
 | `mentions.json` | On a repo page and the home page | Hacker News and Reddit posts that link to a repo |
 | `art.json` | By the share-card service | The picture each repo's share card uses |
@@ -100,6 +101,13 @@ An object keyed by `owner/name`.
 | `opened`, `closed` | Issues opened and closed in the last 90 days |
 | `gfi` | Open issues labelled as good first issues |
 | `guide` | Whether the repo has a contributing guide |
+
+## briefs.json
+
+One entry per repo that has a brief, keyed by `owner/name`: `[what, who, know]`. `what` is two or three sentences on
+what the project is and does, `who` is one sentence on who it is for, and `know` is a list of up to three things to know
+before trying it (often empty). Claude writes them from each repo's README; see
+[how.html#briefs](https://starwire.foo/how.html#briefs).
 
 ## fit.json
 
