@@ -18,7 +18,7 @@ import { signs, summary } from "./vitals.js"
 import { weight } from "./signal.js"
 import { SETUP_KINDS, setupOf, setupMark } from "./setup.js"
 import { LICENSE_KINDS, licenseKind, licenseText } from "./license.js"
-import { repoPage, missingPage, showReadme, copyClone, altPage, altIndex, altGroups, replacesOf, stackFor, KIND, SITE_LOGO } from "./repo.js"
+import { repoPage, briefSection, missingPage, showReadme, copyClone, altPage, altIndex, altGroups, replacesOf, stackFor, KIND, SITE_LOGO } from "./repo.js"
 
 // collections.json is written by hand (see CONTRIBUTING.md); the site works the same without it
 const [data, collections] = await Promise.all([fetch("data/data.json").then((r) => r.json()), fetch("collections.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])])
@@ -657,7 +657,7 @@ function syncURL() {
 
 // ---- repo page: ?page=owner/name shows the repo in the main column, sidebar and search stay ----
 const TITLE = landed ? "starwire" : document.title
-let shownPage = "", vitals, fits
+let shownPage = "", vitals, fits, briefs, briefData
 async function showPage() {
   const key = state.alt ? `alt:${state.alt}` : state.page
   if (shownPage === key) return // already drawn: keep its README and scroll position
@@ -680,9 +680,12 @@ async function showPage() {
   if (!r) { el.innerHTML = missingPage(state.page); document.title = TITLE; return }
   if (r.alt?.length) fits ??= fetch("data/fit.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({}))
   loadMentions()
+  briefs ??= fetch("data/briefs.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({})).then((b) => (briefData = b)) // a missing file means no brief
   const want = state.page, [v, f, m] = await Promise.all([vitals, r.alt?.length ? fits : {}, mentions])
   if (state.page !== want) return // moved on while vitals loaded
-  el.innerHTML = repoPage(r, { repos, vitals: v, fit: f, today: data.updated.slice(0, 10), TX, saved: savedAt.has(r.r), mentions: m.repos?.[r.r] })
+  el.innerHTML = repoPage(r, { repos, vitals: v, fit: f, today: data.updated.slice(0, 10), TX, saved: savedAt.has(r.r), mentions: m.repos?.[r.r], brief: briefData?.[r.r] })
+  // the briefs file is the largest the page uses, so the first repo page doesn't wait for it: the brief drops in when it lands
+  if (!briefData) briefs.then((b) => { const slot = el.querySelector(".brief-slot"); if (state.page === want && slot && b[r.r]) slot.outerHTML = briefSection(b[r.r]) })
   document.title = `${r.r.split("/")[1]}: ${r.l || "open source repo"} | starwire`
   count(`page/${r.r}`, "Repo page")
 }

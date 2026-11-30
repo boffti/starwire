@@ -31,11 +31,11 @@ const I = {
 }
 const GH = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>'
 
-let r, repos, vitals, today, AREA, SUB, FORM, PLAT, fit = {}, mentions = []
+let r, repos, vitals, today, AREA, SUB, FORM, PLAT, fit = {}, mentions = [], brief
 
-// repo + { repos, vitals, fit, today, TX, saved } -> the page's HTML
+// repo + { repos, vitals, fit, today, TX, saved, brief } -> the page's HTML
 export function repoPage(repo, ctx) {
-  r = repo; ({ repos, vitals, today } = ctx); fit = ctx.fit ?? {}; mentions = ctx.mentions ?? []
+  r = repo; ({ repos, vitals, today } = ctx); fit = ctx.fit ?? {}; mentions = ctx.mentions ?? []; brief = ctx.brief
   AREA = new Map(ctx.TX.areas.map((a) => [a.id, a.name])); SUB = new Map(ctx.TX.areas.flatMap((a) => a.subs.map(([id, n]) => [`${a.id}/${id}`, n])))
   FORM = new Map(ctx.TX.forms); PLAT = new Map(ctx.TX.platforms)
   return render(ctx.saved)
@@ -78,6 +78,7 @@ function render(saved) {
       <button type="button" class="btn icon" data-save="${esc(r.r)}" aria-pressed="${saved}" aria-label="${saved ? "Remove from saved" : "Save for later"}" title="${saved ? "Saved" : "Save for later"}">${svg(I.save).replace("<svg", '<svg style="fill:none;stroke:currentColor;stroke-width:2"')}</button>
     </div>
   </section>
+  ${briefSection(brief) || '<div class="brief-slot" hidden></div>'}
   ${vitalsSection(s, m, v)}
   ${signalSection()}
   ${compareSection()}
@@ -88,6 +89,16 @@ function render(saved) {
     <button type="button" class="btn" data-readme style="height:44px">${svg(I.doc).replace("<svg", '<svg style="fill:none;stroke:currentColor;stroke-width:2"')}Show README</button>
   </div>
   <section class="rp-readme" hidden><h2>README</h2><div class="readme" style="margin-top:14px"></div></section>`
+}
+
+// What the repo is, who it is for and what to know first. Claude writes it from the README (briefs.mjs in the
+// pipeline); how.html#briefs says so. b is [what, who, things to know]; a repo not written yet has none and shows nothing.
+export function briefSection(b) {
+  if (!b) return ""
+  const [what, who, know = []] = b
+  return `<section class="brief" aria-labelledby="bf"><h2 id="bf">In brief</h2>
+    <p>${esc(what)}</p>${who ? `<p>${esc(who)}</p>` : ""}
+    ${know.length ? `<h3>Good to know</h3><ul>${know.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}</section>`
 }
 
 // the five checks behind "Worth a look", each one shown as passed, not passed or not judged

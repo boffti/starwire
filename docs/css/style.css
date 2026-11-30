@@ -558,6 +558,10 @@ html { scrollbar-gutter: stable; }
 .rp .acts .btn { height: 44px; }
 .rp .acts .icon { width: 44px; justify-content: center; padding: 0; }
 .rp .acts .btn[aria-pressed="true"] svg { fill: currentColor; }
+.rp .brief p, .rp .brief ul { margin: 12px 0 0; max-width: 72ch; font-size: 16px; line-height: 1.6; }
+.rp .brief h3 { margin: 18px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.rp .brief ul { margin-top: 6px; padding-left: 1.2em; color: color-mix(in srgb, var(--text) 82%, var(--muted)); }
+.rp .brief li + li { margin-top: 4px; }
 .rp .sec-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .rp .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--raise); color: var(--muted); }
 .rp .chip.good { background: var(--green-soft); color: var(--green); }
