@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open source alternatives to OpenSSL: rustls | starwire</title>
 <link rel="canonical" href="https://starwire.foo/alternatives/openssl/">
-<meta name="description" content="1 open source project does the same job as OpenSSL. Free, and many you can self-host.">
+<meta name="description" content="1 open source project does the same job as OpenSSL, ranked by how much of what OpenSSL does each one covers. Free, and many you can self-host.">
 <meta name="theme-color" content="#141414">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://starwire.foo/alternatives/openssl/">
 <meta property="og:title" content="Open source alternatives to OpenSSL: rustls | starwire">
-<meta property="og:description" content="1 open source project does the same job as OpenSSL. Free, and many you can self-host.">
+<meta property="og:description" content="1 open source project does the same job as OpenSSL, ranked by how much of what OpenSSL does each one covers. Free, and many you can self-host.">
 <meta property="og:image" content="https://r.starwire.foo/instead-of/openssl/card.png?v=2026-12-07">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -82,19 +82,20 @@
       <section class="rp" id="repo-page" aria-live="polite"><div class="rp-top"><button type="button" class="rp-back" data-back><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to the list</button><nav class="rp-crumbs" aria-label="Where it sits"><a href="?alt=all">Alternatives</a></nav></div>
   <section class="hero alt-hero"><div class="who">
     <h1>Open source alternatives to OpenSSL</h1>
-    <p class="line">One project on starwire does the same job. The most active come first: steady commits, recent releases and issues getting closed.</p>
+    <p class="line">One project on starwire does the same job. Ranked by how much of what OpenSSL does each one covers, read from its README and website. Ties go to the most active.</p>
   </div>
     <div class="acts"><button type="button" class="btn" data-share="instead-of/openssl" aria-label="Copy a share link"><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg><span>Share</span></button></div></section>
-  
+  <section class="jobs" aria-labelledby="jobs"><h2 id="jobs">What OpenSSL does</h2><ol class="job-list"><li class="core">TLS client and server connections<small>core</small></li><li class="core">Cryptographic primitives for ciphers, hashes and signatures<small>core</small></li><li class="">X.509 certificate parsing and verification</li><li class="">Key and certificate generation</li><li class="">Command-line tool</li><li class="">C API used by other software</li><li class="">FIPS validated module</li></ol><p class="foot-note">Each dot in the table is one job, in this order. Square dots are core jobs and count double. Full means yes, half means partly. "See the evidence" under a project shows the line behind each one. Coverage is what a project documents, not how well it works or how hard it is to move to. <a href="how.html#fit">How we score this</a></p></section>
   <section aria-label="Alternatives to OpenSSL"><div class="cmp alt-table"><table>
-    <thead><tr><th scope="col">Project</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
+    <thead><tr><th scope="col">Project</th><th scope="col">Covers</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
     <tbody><tr>
       <th scope="row"><a class="alt-name" href="?page=rustls%2Frustls"><img src="https://avatars.githubusercontent.com/u/65125397?s=56" alt="" width="28" height="28" loading="lazy" decoding="async"><span><b>rustls</b><small>Modern TLS library in Rust</small></span></a></th>
-      <td data-k="Stars"><span class="s">8.0k</span><small class="w">+37</small></td>
+      <td data-k="Covers"><span class="fit"><b>Covers one part</b></span><span class="fit-row"><span class="fit-dots"><i class="m-y core" title="TLS client and server connections: yes. &quot;Rustls implements TLS1.2 and TLS1.3 for both clients and servers.&quot;"></i><i class="m-p core" title="Cryptographic primitives for ciphers, hashes and signatures: partly. &quot;it requires the use of cryptography primitives&quot;"></i><i class="m-n" title="X.509 certificate parsing and verification: not shown"></i><i class="m-n" title="Key and certificate generation: not shown"></i><i class="m-n" title="Command-line tool: not shown"></i><i class="m-n" title="C API used by other software: not shown"></i><i class="m-n" title="FIPS validated module: not shown"></i></span><small>33%</small></span></td><td data-k="Stars"><span class="s">8.0k</span><small class="w">+37</small></td>
       <td data-k="Commits, 12 weeks" class="c-commits"><div class="bar"><span style="width:5rem"></span>400</div></td>
       <td data-k="Last release" class="c-rel">4 days ago</td><td data-k="Issues closed vs opened" class="c-iss"><span class="lvl-good"><i class="dot"></i>98%</span></td>
       <td data-k="Setup" title="Library or framework. A building block for people who write code."><span class="su lv-3"><span class="su-bars" role="img" aria-label="Setup effort 3 of 3"><i></i><i></i><i></i></span><b>For developers</b></span></td>
-      <td data-k="License" class="c-lic">Custom license</td></tr></tbody></table></div>
+      <td data-k="License" class="c-lic">Custom license</td></tr><tr class="ev"><td colspan="8"><details><summary><span><b>Covers 1 of 2 core jobs.</b> Partly: Cryptographic primitives for ciphers, hashes and signatures. Not shown: X.509 certificate parsing and verification; Key and certificate generation; Command-line tool; C API used by other software; FIPS validated module.</span><u>See the evidence</u></summary>
+      <ul class="ev-list"><li class="m-y"><i class="core"></i><div><b>TLS client and server connections</b><small>core</small><em>Yes</em><q>Rustls implements TLS1.2 and TLS1.3 for both clients and servers.</q></div></li><li class="m-p"><i class="core"></i><div><b>Cryptographic primitives for ciphers, hashes and signatures</b><small>core</small><em>Partly</em><q>it requires the use of cryptography primitives</q></div></li><li class="m-n"><i class=""></i><div><b>X.509 certificate parsing and verification</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-n"><i class=""></i><div><b>Key and certificate generation</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-n"><i class=""></i><div><b>Command-line tool</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-n"><i class=""></i><div><b>C API used by other software</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-n"><i class=""></i><div><b>FIPS validated module</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li></ul></details></td></tr></tbody></table></div>
     <p class="foot-note">Vital signs from GitHub, checked weekly. <a href="how.html#vitals">How we read these</a> &middot; <a href="how.html#setup">How setup is read</a></p></section>
   
   </section>
