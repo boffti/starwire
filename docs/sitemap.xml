@@ -26,6 +26,7 @@
 <url><loc>https://starwire.foo/alternatives/davinci-resolve/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/adobe-premiere-pro/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/suno/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/todoist/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/ynab/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/pi-hole/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/whoop/</loc><lastmod>2026-12-15</lastmod></url>
@@ -80,6 +81,7 @@
 <url><loc>https://starwire.foo/alternatives/hubspot/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/procreate/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/mosh/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/zotero/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/spotify/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/openclaw/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/adobe-audition/</loc><lastmod>2026-12-15</lastmod></url>
@@ -123,6 +125,8 @@
 <url><loc>https://starwire.foo/alternatives/socialpilot/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/7-zip/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/screen-studio/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/stripe/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/bitpay/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/retool/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/ccleaner/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/istat-menus/</loc><lastmod>2026-12-15</lastmod></url>
@@ -179,6 +183,7 @@
 <url><loc>https://starwire.foo/alternatives/higgsfield/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/superhuman/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/bitwarden/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/microsoft-teams/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/coffeescript/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/tesseract/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/fivetran/</loc><lastmod>2026-12-15</lastmod></url>
@@ -208,6 +213,7 @@
 <url><loc>https://starwire.foo/alternatives/strong/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/bitly/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/heygen/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/backblaze/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/zoom/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/google-meet/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/grok/</loc><lastmod>2026-12-15</lastmod></url>
@@ -230,6 +236,7 @@
 <url><loc>https://starwire.foo/alternatives/ngrok/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/file-explorer/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/gpg/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/insomnia/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/lovable/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/mint/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/outlook/</loc><lastmod>2026-12-15</lastmod></url>
@@ -281,6 +288,7 @@
 <url><loc>https://starwire.foo/alternatives/pipecat/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/google-translate/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/deepl/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/pushover/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/splunk/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/adobe-illustrator/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/calibre-web/</loc><lastmod>2026-12-15</lastmod></url>
@@ -288,7 +296,6 @@
 <url><loc>https://starwire.foo/alternatives/launchdarkly/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/optimizely/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/remove-bg/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/insomnia/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/glasswire/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/powerpoint/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/aws-secrets-manager/</loc><lastmod>2026-12-15</lastmod></url>
@@ -339,10 +346,13 @@
 <url><loc>https://starwire.foo/alternatives/havok/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/jellyfin/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/bruno/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/topaz-gigapixel-ai/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/cyberark/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/kde-connect/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/pushbullet/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/google-colab/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/paste/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/cleanshot-x/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/1dm/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/phpbb/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/discourse/</loc><lastmod>2026-12-15</lastmod></url>
@@ -384,6 +394,7 @@
 <url><loc>https://starwire.foo/alternatives/windows-explorer/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/laravel-valet/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/laravel-herd/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/parsec/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/notebooklm/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/windows/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/docker/</loc><lastmod>2026-12-15</lastmod></url>
@@ -442,7 +453,6 @@
 <url><loc>https://starwire.foo/alternatives/charles-proxy/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/fiddler/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/autocad/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/cleanshot-x/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/safari/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/vlc/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/umami/</loc><lastmod>2026-12-15</lastmod></url>
@@ -480,7 +490,6 @@
 <url><loc>https://starwire.foo/alternatives/jdownloader/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/llama-cpp/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/google-maps/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/todoist/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/things/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/toon-boom-harmony/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/bambu-studio/</loc><lastmod>2026-12-15</lastmod></url>
@@ -512,6 +521,8 @@
 <url><loc>https://starwire.foo/alternatives/keycloak/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/pandas/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/wetransfer/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/sendgrid/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/mailgun/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/mixpanel/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/amplitude/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/gpui/</loc><lastmod>2026-12-15</lastmod></url>
@@ -526,6 +537,7 @@
 <url><loc>https://starwire.foo/alternatives/msi-afterburner/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/task-manager/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/ia-writer/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/icloud-backup/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/zerobounce/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/neverbounce/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/kindle/</loc><lastmod>2026-12-15</lastmod></url>
@@ -535,6 +547,7 @@
 <url><loc>https://starwire.foo/alternatives/noisli/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/imessage/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/dbt/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/vectorworks/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/vs-code/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/soundsource/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/glibc/</loc><lastmod>2026-12-15</lastmod></url>
@@ -544,6 +557,7 @@
 <url><loc>https://starwire.foo/alternatives/ansible/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/civilization/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/the-unarchiver/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/philips-hue-sync/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/pacman/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/google-search/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/sketchybar/</loc><lastmod>2026-12-15</lastmod></url>
@@ -584,6 +598,7 @@
 <url><loc>https://starwire.foo/alternatives/bootstrap/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/bolt-new/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/perplexity/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/alternatives/terraform-cloud/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/cloudflare-durable-objects/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/workos/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/better-auth/</loc><lastmod>2026-12-15</lastmod></url>
@@ -595,8 +610,6 @@
 <url><loc>https://starwire.foo/alternatives/fences/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/bob/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/mame/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/sendgrid/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/mailgun/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/crowdin/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/lokalise/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/utorrent/</loc><lastmod>2026-12-15</lastmod></url>
@@ -633,7 +646,6 @@
 <url><loc>https://starwire.foo/alternatives/civilization-v/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/world-anvil/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/appflowy/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/stripe/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/rancid/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/powertoys/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/crystaldiskinfo/</loc><lastmod>2026-12-15</lastmod></url>
@@ -765,6 +777,8 @@
 <url><loc>https://starwire.foo/open-source/speech-to-text/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/file-manager/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/note-taking/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/open-source/calendar/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://starwire.foo/open-source/project-management/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/webassembly/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/code-review/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/markdown/</loc><lastmod>2026-12-15</lastmod></url>
@@ -774,7 +788,6 @@
 <url><loc>https://starwire.foo/open-source/llm-gateway/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/workflow-automation/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/generative-art/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/open-source/project-management/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/pdf/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/postgres/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/emulator/</loc><lastmod>2026-12-15</lastmod></url>
@@ -782,7 +795,6 @@
 <url><loc>https://starwire.foo/open-source/image-editing/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/kubernetes/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/privacy-first/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://starwire.foo/open-source/calendar/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/search-engine/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/documentation/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://starwire.foo/open-source/vpn/</loc><lastmod>2026-12-15</lastmod></url>
