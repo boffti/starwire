@@ -561,7 +561,6 @@
 <url><loc>https://starwire.foo/alternatives/kindle/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/apple-books/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/barrier/</loc><lastmod>2026-12-19</lastmod></url>
-<url><loc>https://starwire.foo/alternatives/logrocket/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/noisli/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/imessage/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/alternatives/dbt/</loc><lastmod>2026-12-19</lastmod></url>
@@ -752,6 +751,8 @@
 <url><loc>https://starwire.foo/open-source/courses/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/lists/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/careers/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://starwire.foo/open-source/static-analysis/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://starwire.foo/open-source/tui/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/pentesting/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/game/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/simulation/</loc><lastmod>2026-12-19</lastmod></url>
@@ -774,7 +775,6 @@
 <url><loc>https://starwire.foo/open-source/computer-vision/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/agent-harness/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/multi-agent/</loc><lastmod>2026-12-19</lastmod></url>
-<url><loc>https://starwire.foo/open-source/tui/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/chatbot/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/image-generation/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/fine-tuning/</loc><lastmod>2026-12-19</lastmod></url>
@@ -806,7 +806,6 @@
 <url><loc>https://starwire.foo/open-source/webassembly/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/code-review/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/markdown/</loc><lastmod>2026-12-19</lastmod></url>
-<url><loc>https://starwire.foo/open-source/static-analysis/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/game-engine/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/computer-use/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://starwire.foo/open-source/llm-gateway/</loc><lastmod>2026-12-19</lastmod></url>
