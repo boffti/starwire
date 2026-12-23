@@ -307,11 +307,6 @@ function lead(list) {
   return "spot" // tells the list its first repo is shown here, so it starts at number two
 }
 
-const promo = `<a class="promo" href="https://github.com/boffti/stardash" target="_blank" rel="noopener">
-  <div><small>A separate app from the maker of starwire</small><strong>Keep the ones you star organized</strong><p>StarDash sorts your GitHub stars into collections, tags them with AI and tells you when tools you use ship breaking changes. Free, open source and self-hosted.</p></div>
-  <span>Try StarDash for free</span>
-</a>`
-
 // Doorways: most visits are the home list and nothing else, so the plain "All repos" list carries three full-width
 // cards into the parts of the site a sidebar link doesn't sell: alternatives, a collection and a hidden gem. The
 // gem changes with the day's data; the products and the collection start from the day's and then take turns while
@@ -462,7 +457,7 @@ const railH = () => railEl.style.setProperty("--h", `${railEl.offsetHeight}px`) 
 new ResizeObserver(railH).observe(railEl) // icons that arrive late change its height
 function rail(on) {
   railWrap.classList.toggle("on", on); railEl.hidden = !on
-  if (on && !railEl.firstChild) { const d = doors(); railEl.innerHTML = [d.at(-1), ...d.slice(0, -1), promo].join(""); loadTalk().then((h) => railEl.querySelector(".door")?.insertAdjacentHTML("afterend", h)) } // the hidden gem, last in the list, leads the bar
+  if (on && !railEl.firstChild) { const d = doors(); railEl.innerHTML = [d.at(-1), ...d.slice(0, -1)].join(""); loadTalk().then((h) => railEl.querySelector(".door")?.insertAdjacentHTML("afterend", h)) } // the hidden gem, last in the list, leads the bar
   return on
 }
 let railFit = null // draw again when the window crosses the width where the bar fits
@@ -482,9 +477,6 @@ const sorters = {
   new: (a, b) => b.f.localeCompare(a.f) || b.s - a.s,
   active: (a, b) => a.age - b.age,
 }
-
-// StarDash card: a random row (4th to 8th) and a random column, picked once per visit so it stays put while filtering
-const PROMO_ROW = 3 + Math.floor(Math.random() * 5), PROMO_COL = Math.random()
 
 const facetMatch = (r) =>
   (!state.a || areaPairs(r).some((p) => (state.sa ? p === `${state.a}/${state.sa}` : p.startsWith(state.a + "/")))) &&
@@ -580,14 +572,9 @@ function render() {
   const railOn = rail(barOk && railFits()) // before the columns are counted: the bar narrows the list
   railEl.classList.toggle("no-gem", state.f === "gems") // the gem card would repeat the list beside it
   const cols = getComputedStyle(el).gridTemplateColumns.split(" ").length
-  const spot = PROMO_ROW * cols + Math.floor(PROMO_COL * cols)
-  // the StarDash card takes one repo's place, so a full page is 60 cells: whole rows at 3, 4, 5 or 6 columns
-  const promoted = layout === "cards" && !state.q && !["saved", "shared"].includes(state.f) && !railOn && Math.min(list.length, state.shown) > spot
-  const shown = state.shown - (promoted ? 1 : 0)
-  const page = list.slice(0, shown).map(layout === "wire" ? row : card)
+  const page = list.slice(0, state.shown).map(layout === "wire" ? row : card)
   if (heroed) page.shift()
-  if (list.length <= shown) page.push(...gone.map((n) => `<div class="repo gone"><div class="head"><div class="name"><strong>${esc(n.split("/")[1])}</strong><span>${esc(n.split("/")[0])}</span></div>${saveBtn(n)}</div><p class="line">No longer on the list. <a href="https://github.com/${esc(n)}" target="_blank" rel="noopener">Open on GitHub</a></p></div>`))
-  if (promoted) page.splice(spot, 0, promo)
+  if (list.length <= state.shown) page.push(...gone.map((n) => `<div class="repo gone"><div class="head"><div class="name"><strong>${esc(n.split("/")[1])}</strong><span>${esc(n.split("/")[0])}</span></div>${saveBtn(n)}</div><p class="line">No longer on the list. <a href="https://github.com/${esc(n)}" target="_blank" rel="noopener">Open on GitHub</a></p></div>`))
   // doorways on the plain home list only: in the bar when it is showing, else between the rows, last one first so each lands on a whole row
   if (home && !railOn && prefs.doors) { const at = layout === "cards" ? DOOR_ROWS.map((r) => r * cols) : DOOR_ITEMS
     if (!talkLoading) loadTalk().then((h) => { if (h && !state.page) render() }) // the posts arrive after the first draw; draw once more with their card
@@ -627,8 +614,8 @@ function render() {
   // each filter that is on sits beside the Filters button as a chip; a click takes it off. The option's own label, without its count
   $("#applied").innerHTML = applied.map((k) => { const name = ([...$(k === "lang" ? "#lang" : `#f-${k}`).options].find((o) => o.value === state[k])?.text ?? state[k]).replace(/\s*\(\d+\)$/, "")
     return `<button type="button" class="chip-x" data-off="${k}" aria-label="Remove filter: ${esc(name)}" title="Remove this filter">${esc(name)}<span aria-hidden="true">&times;</span></button>` }).join("")
-  $("#more").hidden = list.length <= shown
-  $("#more").textContent = `Show more (${(list.length - shown).toLocaleString("en-US")} left)`
+  $("#more").hidden = list.length <= state.shown
+  $("#more").textContent = `Show more (${(list.length - state.shown).toLocaleString("en-US")} left)`
   const group = prefs.sidebar === "form" ? state.form : prefs.sidebar === "with" ? state.with : state.a
   document.querySelectorAll("[data-f]").forEach((n) => n.setAttribute("aria-current", String(!group && !state.col && n.dataset.f === state.f)))
   for (const k of ["a", "form", "with"]) document.querySelectorAll(`[data-${k}]`).forEach((n) => n.setAttribute("aria-current", String(n.dataset[k] === state[k] && !(k === "a" && state.sa))))
