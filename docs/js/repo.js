@@ -5,6 +5,7 @@ import { avatar } from "./avatar.js"
 import { checks } from "./signal.js"
 import { licenseText } from "./license.js"
 import { setupOf, setupMark } from "./setup.js"
+import { badgeSVG, badgeText, isGem } from "./badge.js"
 import { readmeFragment } from "./readme.js"
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
@@ -321,17 +322,24 @@ function startCard(v) {
   return `<section class="card" aria-labelledby="start"><h2 id="start">Get started</h2><div class="start">
     ${v?.release ? `<a href="https://github.com/${esc(r.r)}/releases/latest" target="_blank" rel="noopener">${icon(I.down)}Download</a>` : ""}
     <button type="button" data-clone>${icon(I.copy)}<span>Copy clone</span></button>
-    <button type="button" data-badge title="Markdown for this repo's README: a badge with its place on starwire, linking to this page">${icon(I.copy)}<span>Copy badge</span></button>
+    <button type="button" popovertarget="badges" title="A badge for this repo's README, linking to this page">${icon(I.tag)}<span>Get a badge</span></button>
     <a href="https://github.com/${esc(r.r)}/contribute" target="_blank" rel="noopener">${icon(I.hand)}<span>${v?.gfi ? `<b>${v.gfi}</b> first ${v.gfi === 1 ? "issue" : "issues"}` : "Contribute"}</span></a>
-  </div></section>`
+  </div>${badgePicker()}</section>`
+}
+// Every badge this repo can wear, drawn here by the same code that serves it. Pressing one copies its Markdown
+function badgePicker() {
+  const kinds = [...(isGem(r) ? ["gem-large", "gem"] : []), "badge-large", "badge"]
+  return `<div popover id="badges" class="badges" role="dialog" aria-labelledby="badges-h"><div class="badges-head"><h3 id="badges-h">Badges for your README</h3><button type="button" popovertarget="badges" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Pick one to copy its Markdown. ${isGem(r) ? "The hidden gem badge is yours to keep. The category badge updates as the list does." : "Its words update as the list does."}</p>
+    <ul>${kinds.map((k) => `<li><button type="button" data-badge="${k}"><img src="data:image/svg+xml,${encodeURIComponent(badgeSVG(k, r, repos, SUB))}" alt="${k.startsWith("gem") ? "Hidden gem" : esc(badgeText(r, repos, SUB)[0])}, ${k.endsWith("large") ? "large" : "small"}"><span>Copy</span></button></li>`).join("")}</ul></div>`
 }
 
 export async function copyClone(b) {
-  // the same button copies the clone command or, for maintainers, the README badge that links back to this page
-  const badge = "badge" in b.dataset, label = b.querySelector("span")
-  const cmd = badge ? `[![starwire](https://r.starwire.foo/${r.r}/badge.svg)](https://starwire.foo/?page=${r.r}&ref=badge)` : `git clone https://github.com/${r.r}.git`
+  // the same button copies the clone command or, for maintainers, a README badge that links back to this page
+  const kind = b.dataset.badge, label = b.querySelector("span"), was = kind ? "Copy" : "Copy clone"
+  const cmd = kind ? `[![${kind.startsWith("gem") ? "Hidden gem" : "Featured"} on starwire](https://r.starwire.foo/${r.r}/${kind}.svg)](https://starwire.foo/?page=${r.r}&ref=badge)` : `git clone https://github.com/${r.r}.git`
   try { await navigator.clipboard.writeText(cmd); label.textContent = "Copied" } catch { label.textContent = cmd }
-  setTimeout(() => (label.textContent = badge ? "Copy badge" : "Copy clone"), 1600)
+  setTimeout(() => (label.textContent = was), 1600)
 }
 
 export async function showReadme(root, b) {
