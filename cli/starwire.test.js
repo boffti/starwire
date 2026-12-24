@@ -18,7 +18,7 @@ const repos = [
   repo("big/routine", { stars: 200000, starsThisWeek: 500 }),
   repo("small/gem", { stars: 900, starsThisWeek: 300, area: "data", subarea: "databases", line: "Desktop client for Postgres" }),
   repo("quiet/notes", { trending: false, starsThisWeek: null, language: null, stars: 40, firstSeen: "2026-02-01", alternativeTo: ["Notion", "Notion Calendar"] }),
-  repo("other/notes", { trending: false, stars: 80, alternativeTo: ["Notion"], line: "Notes \x1b]0;hijack\x07\x1b[31mred\nline" }),
+  repo("other/notes", { trending: false, stars: 80, alternativeTo: ["Notion"], line: "Notes \x1b]0;hijack\x07\x1b[31mred\nline \u202egnp.exe\u200b\u2028end" }),
 ]
 const save = (ageHours = 0, body = JSON.stringify({ etag: '"one"', repos })) => {
   mkdirSync(join(root, "starwire"), { recursive: true })
@@ -65,16 +65,18 @@ test("one repo", () => {
   assert.match(run(["show", "no/such"]).stderr, /isn't on starwire/)
 })
 
-test("escape codes in someone's text never reach the terminal", () => {
+test("escape codes and hidden characters in someone's text never reach the terminal", () => {
   save()
-  for (const args of [["alt", "notion"], ["show", "other/notes"]]) assert.doesNotMatch(run(args).stdout, /[\x00-\x09\x0b-\x1f\x7f]/)
+  for (const args of [["alt", "notion"], ["show", "other/notes"]]) assert.doesNotMatch(run(args).stdout, /(?!\n)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u)
 })
 
 test("bad input", () => {
   save()
-  for (const args of [["bogus"], ["--bogus"], ["-n", "0"], ["-n", "x"], ["search"], ["show"]]) {
+  const wrong = [["bogus"], ["--bogus"], ["-n", "0"], ["-n", "x"], ["search"], ["show"], ["--area", "nope"], ["show", "notes"], ["alt", "noti"]]
+  const missing = [["show", "no/such"], ["alt", "zzz"], ["search", "zzzzzz"], ["gems", "--area", "terminal"]]
+  for (const args of [...wrong, ...missing]) {
     const p = run(args)
-    assert.equal(p.status, 1, args.join(" "))
+    assert.equal(p.status, wrong.includes(args) ? 2 : 1, args.join(" "))
     assert.doesNotMatch(p.stderr, /\n\s+at /, args.join(" ")) // a sentence, not a stack trace
   }
 })
@@ -82,7 +84,9 @@ test("bad input", () => {
 test("downloads", () => {
   const fresh = `return new Response(${JSON.stringify(JSON.stringify([repo("fresh/one")]))}, { headers: { etag: '"two"' } })`
   rmSync(file, { force: true })
-  assert.match(run([], `throw new Error("offline")`).stderr, /Couldn't download the list \(offline\)/)
+  const none = run([], `throw new Error("offline")`)
+  assert.match(none.stderr, /Couldn't download the list \(offline\)/)
+  assert.equal(none.status, 1)
   assert.deepEqual(names([], fresh), ["fresh/one"])
   assert.deepEqual(names([]), ["fresh/one"]) // kept, so no second download
   assert.equal(JSON.parse(readFileSync(file, "utf8")).etag, '"two"')

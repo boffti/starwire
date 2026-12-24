@@ -39,8 +39,13 @@ starwire gems --form cli --platform macos --limit 20
 starwire alt slack --json | jq -r '.[].url'
 ```
 
-When a list comes back empty, plain output exits with code 1 and `--json` prints `[]`. Mistakes, such as an unknown
-area, print a message to stderr and exit with code 1.
+| Exit code | Meaning |
+|---|---|
+| 0 | It worked. With `--json`, an empty list is `[]` and still 0 |
+| 1 | Nothing was found, or the list couldn't be downloaded |
+| 2 | The command needs changing: an unknown command, option or area, or a name that fits more than one thing |
+
+Messages about 1 and 2 go to stderr.
 
 ## What it does on your computer
 

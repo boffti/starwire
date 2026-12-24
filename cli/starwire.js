@@ -31,10 +31,13 @@ Narrow a list
 
   --json                        print JSON, with every field
   -h, --help    -v, --version
+
+Exit codes: 0 normally, 1 when nothing is found or the list can't be downloaded, 2 for a wrong command or option.
 `
 
-class Oops extends Error {} // a message for the user, not a bug
-const fail = (m) => { throw new Oops(m) }
+class Oops extends Error { constructor(m, code) { super(m); this.code = code } } // a message for the user, not a bug
+const fail = (m) => { throw new Oops(m, 1) } // nothing found, or no list to look in
+const misuse = (m) => { throw new Oops(m, 2) } // the command itself needs changing
 
 // ---- data
 
@@ -89,7 +92,7 @@ function narrow(repos, o) {
     if (o[k] === undefined) continue
     const want = o[k].toLowerCase(), has = (r) => values(r).some((v) => v?.toLowerCase() === want)
     // checked against the whole list, so a typo is told apart from a filter that happens to leave nothing
-    if (!repos.some(has)) fail(`No ${k} called "${o[k]}". ${hint ?? `Pick from: ${count(repos.flatMap(values)).map((x) => x[0]).join(", ")}.`}`.trim())
+    if (!repos.some(has)) misuse(`No ${k} called "${o[k]}". ${hint ?? `Pick from: ${count(repos.flatMap(values)).map((x) => x[0]).join(", ")}.`}`.trim())
     out = out.filter(has)
   }
   return out
@@ -107,10 +110,10 @@ async function search(repos, q) {
 }
 
 function findRepo(repos, arg) {
-  if (!arg) fail("Which repo? For example: starwire show starship/starship")
+  if (!arg) misuse("Which repo? For example: starwire show starship/starship")
   const name = arg.toLowerCase().replace(/^(https?:\/\/)?(www\.)?github\.com\//, "").replace(/(\.git)?\/?$/, "")
   const hits = repos.filter((r) => (name.includes("/") ? r.repo : r.repo.split("/")[1]).toLowerCase() === name)
-  if (hits.length > 1) fail(`More than one repo is called ${arg}:\n${hits.sort(byStars).map((r) => `  ${r.repo}`).join("\n")}`)
+  if (hits.length > 1) misuse(`More than one repo is called ${arg}:\n${hits.sort(byStars).map((r) => `  ${r.repo}`).join("\n")}`)
   return hits[0] ?? fail(`${arg} isn't on starwire. Try: starwire search ${name.split("/").at(-1)}`)
 }
 
@@ -121,8 +124,9 @@ const color = tty && !process.env.NO_COLOR && process.env.TERM !== "dumb"
 const paint = (n) => (s) => (color ? `\x1b[${n}m${s}\x1b[0m` : s)
 const bold = paint(1), dim = paint(2), amber = paint(33), green = paint(32)
 const link = (s, url) => (color ? `\x1b]8;;${url}\x1b\\${s}\x1b]8;;\x1b\\` : s)
-// repo descriptions are other people's text: keep escape codes in them away from the terminal
-const clean = (s) => stripVTControlCharacters(String(s)).replace(/[\x00-\x1f\x7f-\x9f]+/g, " ")
+// some of this is other people's text: keep escape codes, line breaks and invisible characters (marks that reverse the
+// direction of text among them) away from the terminal
+const clean = (s) => stripVTControlCharacters(String(s)).replace(/\p{Cf}+/gu, "").replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ")
 const cut = (s, w) => (tty && s.length > w ? s.slice(0, Math.max(1, w - 1)).trimEnd() + "…" : s)
 const num = (n) => (n < 1000 ? `${n}` : Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n).toLowerCase())
 const page = (r) => `https://starwire.foo/?page=${r.repo}`
@@ -166,13 +170,13 @@ async function main() {
   let parsed
   try {
     parsed = parseArgs({ allowPositionals: true, options: { area: str("a"), lang: str("l"), form: str("f"), platform: str("p"), limit: str("n"), json: flag(), help: flag("h"), version: flag("v") } })
-  } catch (e) { fail(`${e.message.split(". ")[0]}. Run starwire --help to see the options.`) }
+  } catch (e) { misuse(`${e.message.split(". ")[0]}. Run starwire --help to see the options.`) }
   const { values: o, positionals: [cmd = "trending", ...rest] } = parsed, words = rest.join(" ").trim()
   if (o.help || cmd === "help") return process.stdout.write(HELP)
   if (o.version) return console.log(JSON.parse(readFileSync(new URL("package.json", import.meta.url))).version)
-  if (!["trending", "gems", "new", "search", "alt", "show", "open", "areas"].includes(cmd)) fail(`No command called "${cmd}". Try: starwire search ${[cmd, words].join(" ").trim()}`)
-  if (o.limit !== undefined && !/^[1-9]\d*$/.test(o.limit)) fail("--limit takes a whole number from 1 up.")
-  if (cmd === "search" && !words) fail("Search for what? For example: starwire search postgres gui")
+  if (!["trending", "gems", "new", "search", "alt", "show", "open", "areas"].includes(cmd)) misuse(`No command called "${cmd}". Try: starwire search ${[cmd, words].join(" ").trim()}`)
+  if (o.limit !== undefined && !/^[1-9]\d*$/.test(o.limit)) misuse("--limit takes a whole number from 1 up.")
+  if (cmd === "search" && !words) misuse("Search for what? For example: starwire search postgres gui")
   const limited = o.limit !== undefined
   o.limit = Number(o.limit ?? 10)
 
@@ -199,7 +203,7 @@ async function main() {
     return some.forEach(([p, n]) => console.log(`${dim(String(n).padStart(4))}  ${clean(p)}`))
   }
   const near = products.map((p) => p[0]).filter((p) => plain(p).includes(q)), hit = near.find((p) => plain(p) === q) ?? (near.length === 1 && near[0])
-  if (!hit && near.length) fail(`Which one?\n${near.map((p) => `  starwire alt ${clean(p)}`).join("\n")}`)
+  if (!hit && near.length) misuse(`Which one?\n${near.map((p) => `  starwire alt ${clean(p)}`).join("\n")}`)
   if (!hit && o.json) return console.log("[]")
   if (!hit) fail(`No alternatives to "${words}" on the list yet. Try: starwire search ${words}`)
   list(repos.filter((r) => r.alternativeTo.includes(hit)).sort(byStars), o, { title: `Open source alternatives to ${clean(hit)}` })
@@ -211,5 +215,5 @@ process.stdout.on("error", (e) => { if (e.code === "EPIPE") process.exit(0); thr
 main().catch((e) => {
   if (!(e instanceof Oops)) throw e
   console.error(e.message)
-  process.exitCode = 1
+  process.exitCode = e.code
 })
