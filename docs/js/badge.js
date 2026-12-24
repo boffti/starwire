@@ -3,40 +3,53 @@
 //   gem.svg, gem-large.svg      "Hidden gem", for good
 // The category badge follows the nightly refresh. Its ladder, first rung that holds, always about the subarea:
 //   1 "#3 in Databases"         top ten by stars
-//   2 "Rising #2 in Databases"  top five by this week's gain for its size (the Trending score)
-//   3 "Trending in Databases"   on the Trending list
+//   2 "Rising #2 in Databases"  top five by a week's gain for its size (the Trending score), its best place in the last 30 days:
+//                               told nightly, a third of these changed every day
+//   3 "Trending in Databases"   on the Trending list at some point in the last 30 days
 //   4 "#4 in Databases"         top ten among the repos under 1,000 stars (from 10 stars up), and it says so
-//   5 "Databases"               every other repo, so a badge never disappears from a README
+//   5 "Passed 1,000 stars"      first picked under 1,000 and past it now, so growing never earns a worse badge
+//   6 "Databases"               every other repo, and one that has been archived
 // A subarea needs MIN_PEERS repos (or MIN_PEERS small ones, for rung 4) before a rank in it means anything.
+// Past gems, places, old names and archived repos are remembered in data/badges.json, written by the daily update.
 // Run `node docs/js/badge.js` to check the rules.
 
 const TOP = 10, RISING = 5, MIN_PEERS = 5, SMALL = 1000, FLOOR = 10
 
+const place = (r, list, score) => list.filter((x) => score(x) > score(r)).length + 1 // ties share the better place
+// today's place on the Trending list of its subarea: 1 to RISING, one more for lower down, undefined when not on it
+export function hotPlace(r, peers) {
+  if (!(r.h > 0)) return
+  return peers.length < MIN_PEERS ? RISING + 1 : Math.min(place(r, peers, (x) => x.h ?? 0), RISING + 1)
+}
+
 // r: the repo; repos: every listed repo; subName: Map "area/sub" -> name
-// fields: a, sa (area, subarea), s (stars), h (Trending score, 0 when not trending), sp (stars when first picked)
+// fields: a, sa (area, subarea), s (stars), h (Trending score, 0 when not trending), sp (stars when first picked),
+// hb (best place in 30 days, from hotPlace), gm (its gem: [name, colour] when it earned it), old (archived)
 // Returns the badge in parts: name (the subarea), rank (a number, or nothing), why (the line under
 // the name), tag (the rank in words, for the small badge) and label (the whole thing in words, for screen readers)
 export function badgeText(r, repos, subName) {
   const name = subName.get(`${r.a}/${r.sa}`)
   if (!name) return { name: "Open source pick", why: "Featured on starwire", label: "Open source pick" }
+  const plain = { name, why: "Featured on starwire", label: name }
+  if (r.old) return plain
   const peers = repos.filter((x) => x.a === r.a && x.sa === r.sa), small = peers.filter((x) => x.s < SMALL)
-  const place = (list, score) => list.filter((x) => score(x) > score(r)).length + 1 // ties share the better place
   if (peers.length >= MIN_PEERS) {
-    const rank = place(peers, (x) => x.s), k = place(peers, (x) => x.h ?? 0)
+    const rank = place(r, peers, (x) => x.s)
     if (rank <= TOP) return { name, rank, why: "By stars on starwire", tag: `#${rank}`, label: `#${rank} in ${name}` }
-    if (r.h > 0 && k <= RISING) return { name, rank: k, why: "Rising this week on starwire", tag: `rising #${k}`, label: `Rising #${k} in ${name}` }
   }
-  if (r.h > 0) return { name, why: "Trending this week on starwire", tag: "trending", label: `Trending in ${name}` }
+  const hot = r.hb ?? hotPlace(r, peers)
+  if (hot <= RISING) return { name, rank: hot, why: "Rising this month on starwire", tag: `rising #${hot}`, label: `Rising #${hot} in ${name}` }
+  if (hot) return { name, why: "Trending this month on starwire", tag: "trending", label: `Trending in ${name}` }
   if (r.s < SMALL && r.s >= FLOOR && small.length >= MIN_PEERS) { // below the floor a rank is mostly ties
-    const k = place(small, (x) => x.s)
+    const k = place(r, small, (x) => x.s)
     if (k <= TOP) return { name, rank: k, why: "Under 1,000 stars on starwire", tag: `#${k} under 1k`, label: `#${k} under 1k in ${name}` }
   }
-  return { name, why: "Featured on starwire", label: name }
+  if (r.sp < SMALL && r.s >= SMALL) return { name, why: "Passed 1,000 stars on starwire", tag: "passed 1k", label: `Passed 1,000 stars, in ${name}` }
+  return plain
 }
 const GEM = { name: "Hidden gem", why: "Featured on starwire", label: "Hidden gem" }
-export const isGem = (r) => r.h > 0 && r.s < SMALL // on the Hidden gems list today: the site offers the badge to these
-// Once earned it stays. There is no record of past gems, so this is the lasting part of the rule: picked while small
-export const wasGem = (r) => isGem(r) || (r.sp ?? SMALL) < SMALL
+export const isGem = (r) => r.h > 0 && r.s < SMALL // on the Hidden gems list today
+export const wasGem = (r) => isGem(r) || !!r.gm // once earned it stays
 
 // ---- emblems ----
 const TAU = Math.PI * 2, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
@@ -134,6 +147,7 @@ function small(r, { name, tag, label }, gem) {
 export function badgeSVG(kind, r, repos, subName) {
   const gem = kind.startsWith("gem")
   if (gem && !wasGem(r)) return null
+  if (gem && r.gm) r = { ...r, r: r.gm[0], gc: r.gm[1] } // the stone it earned, whatever the repo is called or written in now
   if (kind === "gem-large") return gemLarge(r)
   return (kind.endsWith("-large") ? large : small)(r, gem ? GEM : badgeText(r, repos, subName), gem)
 }
@@ -150,24 +164,33 @@ if (typeof process !== "undefined" && import.meta.url === `file://${process.argv
   assert.equal(t(big[9]), "#10 in Databases | By stars on starwire")
   assert.equal(t(big[10]), "Databases | Featured on starwire") // 11th by stars and not small: still a badge
   const hot = { ...little[11], h: 3 }
-  assert.equal(t(hot, swap(hot)), "Rising #1 in Databases | Rising this week on starwire") // the smallest repo wins rung 2
+  assert.equal(t(hot, swap(hot)), "Rising #1 in Databases | Rising this month on starwire") // the smallest repo wins rung 2
   const crowd = all.map((x, i) => ({ ...x, h: i < 10 ? 9 : x.h })), sixth = { ...big[11], h: 1 }
-  assert.equal(t(sixth, crowd.map((x) => (x.r === sixth.r ? sixth : x))), "Trending in Databases | Trending this week on starwire")
+  assert.equal(t(sixth, crowd.map((x) => (x.r === sixth.r ? sixth : x))), "Trending in Databases | Trending this month on starwire")
   assert.equal(t(little[0]), "#1 under 1k in Databases | Under 1,000 stars on starwire")
   assert.equal(t(little[10]), "Databases | Featured on starwire")
   assert.equal(t(tiny), "R&D <x> | Featured on starwire") // a subarea of one gets no rank
   assert.equal(t({ r: "o/x", a: "no", sa: "pe", s: 1, h: 0 }), "Open source pick | Featured on starwire")
-  // a gem keeps its badge after it grows or stops trending; a repo that was already big when picked never had one
-  assert.deepEqual([{ h: 2, s: 300, sp: 90 }, { h: 0, s: 9000, sp: 90 }, { h: 5, s: 9000, sp: 4000 }, { h: 0, s: 9000 }].map(wasGem), [true, true, false, false])
+  // the best place of the month outlasts the day, but not a top ten by stars
+  assert.equal(t({ ...little[11], hb: 2 }), "Rising #2 in Databases | Rising this month on starwire")
+  assert.equal(t({ ...little[11], hb: 6 }), "Trending in Databases | Trending this month on starwire")
+  assert.equal(t({ ...big[0], hb: 1 }), "#1 in Databases | By stars on starwire")
+  assert.deepEqual([hot, sixth, big[0]].map((x) => hotPlace(x, x === sixth ? crowd : swap(hot))), [1, 6, undefined])
+  assert.equal(t({ ...big[10], sp: 40 }), "Passed 1,000 stars, in Databases | Passed 1,000 stars on starwire")
+  assert.equal(t({ ...big[0], old: 1, hb: 1 }), "Databases | Featured on starwire") // archived: the category, no rank
+  // a gem keeps its badge after it grows or stops trending; being small when picked isn't enough
+  assert.deepEqual([{ h: 2, s: 300 }, { h: 0, s: 9000, gm: ["o/x", "#fff"] }, { h: 5, s: 9000 }, { h: 0, s: 300, sp: 90 }].map(wasGem), [true, true, false, false])
+  const gem = { ...tiny, gm: [tiny.r, "#3178c6"] }
+  assert.equal(badgeSVG("gem-large", { ...gem, r: "new/name", gc: "#000", s: 9000 }, all, sub), badgeSVG("gem-large", gem, all, sub)) // renamed and rewritten: the same stone
   assert.equal(badgeSVG("gem", big[0], all, sub), null)
   for (const x of all) assert.match(badgeSVG("badge-large", x, all, sub), /^<svg[^>]* width="\d+"/) // whole pixels, or the edges blur
   for (const kind of ["badge", "badge-large", "gem", "gem-large"]) for (const a of Object.keys(AREA)) {
-    const x = badgeSVG(kind, { ...tiny, a: kind[0] === "g" ? "data" : a, r: `o/${a}` }, all, sub)
+    const x = badgeSVG(kind, { ...tiny, a: kind[0] === "g" ? "data" : a, r: `o/${a}`, h: 1 }, all, sub)
     assert.ok(x.startsWith("<svg") && !/NaN|undefined/.test(x), `${kind} ${a}`)
   }
   assert.match(badgeSVG("badge-large", big[9], all, sub), />#<\/tspan><tspan[^>]*>10</)
   assert.ok(badgeSVG("badge", little[0], all, sub).includes(">#1 under 1k<")) // no second line, so the rank carries the "under 1k"
   assert.ok(badgeSVG("badge", tiny, all, sub).includes("R&amp;D &lt;x&gt;"))
-  assert.equal(badgeSVG("gem-large", tiny, all, sub), badgeSVG("gem-large", tiny, all, sub)) // same repo, same stone
+  assert.equal(badgeSVG("gem-large", gem, all, sub), badgeSVG("gem-large", gem, all, sub)) // same repo, same stone
   console.log("badge rules ok")
 }

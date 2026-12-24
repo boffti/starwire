@@ -3,6 +3,7 @@
 //   /owner/name/card.png  the card image chat apps show (src/card.js), cached for a day
 //   /owner/name/badge.svg the README badges maintainers embed (docs/js/badge.js): the repo's category and place in it.
 //                         Also badge-large.svg, and gem.svg and gem-large.svg for hidden gems
+// A repo that was renamed answers to its old name too (badges.json)
 //   /instead-of/notion    the same pair for an alternatives page: "Instead of Notion" and its best three (src/altcard.js)
 // Data comes from the live site (data.json, vitals.json, art.json), so the cards update with the nightly refresh.
 import { ImageResponse, GoogleFont, cache } from "@cf-wasm/og/workerd"
@@ -26,13 +27,16 @@ async function site() {
   const one = (path) => fetch(`${SITE}/${path}`, { cf: { cacheTtl: 600, cacheEverything: true } }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
   // the site's data lives in data/; the old top-level address is the fallback while a deploy rolls out
   const get = async (f) => (await one(`data/${f}`)) ?? one(f)
-  const [data, vitals, art, fit] = await Promise.all([get("data.json"), get("vitals.json"), get("art.json"), get("fit.json")])
+  const [data, vitals, art, fit, kept] = await Promise.all([get("data.json"), get("vitals.json"), get("art.json"), get("fit.json"), get("badges.json")])
   if (!data) throw new Error("starwire data unavailable")
   knowOwners(data.repos)
   memo = {
     at: Date.now(), data, vitals: vitals ?? {}, art: art ?? {}, fit: fit ?? {},
     alts: new Map(data.repos.flatMap((r) => r.alt ?? []).map((a) => [altSlug(a), a])), // slug -> product name
     byName: new Map(data.repos.map((r) => [r.r.toLowerCase(), r])),
+    was: kept?.was ?? {}, // old name -> the name listed now
+    // archived repos left the list, but the badge in their README stays: these entries hold just what it needs
+    archived: new Map(Object.entries(kept?.archived ?? {}).map(([r, [a, sa]]) => [r.toLowerCase(), { r, a, sa, s: 0, h: 0, gm: kept.gems?.[r], old: 1 }])),
     area: new Map(data.taxonomy.areas.flatMap((a) => a.subs.map(([id, n]) => [`${a.id}/${id}`, n]))),
   }
   return memo
@@ -104,6 +108,9 @@ async function altCard(name, s) {
   throw new Error("alt card failed")
 }
 
+// what a README shows when there is no badge to give: nothing, where a 404 would leave a broken image in someone's page
+const BLANK = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+
 export default {
   async fetch(req, env, ctx) {
     cache.setExecutionContext(ctx)
@@ -123,14 +130,12 @@ export default {
     const m = url.pathname.match(/^\/([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+?)(\/card\.png|\/(badge|gem)(-large)?\.svg)?\/?$/)
     if (!m) return Response.redirect(SITE, 302)
     const s = await site()
-    const r = s.byName.get(`${m[1]}/${m[2]}`.toLowerCase())
+    const asked = `${m[1]}/${m[2]}`.toLowerCase(), name = (s.was[asked] ?? asked).toLowerCase(), r = s.byName.get(name)
     // a badge is text, so it's cheap: no image cache. An hour is short enough to follow the nightly refresh,
-    // and GitHub's image proxy keeps its own copy for about as long. A repo we don't list gets no badge.
+    // and GitHub's image proxy keeps its own copy for about as long.
     if (m[4]) {
-      const svg = r && badgeSVG(m[4] + (m[5] ?? ""), r, s.data.repos, s.area)
-      return svg
-        ? new Response(svg, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=3600" } })
-        : new Response(r ? "not a hidden gem on starwire" : "not listed on starwire", { status: 404 })
+      const known = r ?? s.archived.get(name), svg = known && badgeSVG(m[4] + (m[5] ?? ""), known, s.data.repos, s.area)
+      return new Response(svg || BLANK, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=3600" } })
     }
     if (!r) return Response.redirect(`${SITE}/?page=${encodeURIComponent(`${m[1]}/${m[2]}`)}`, 302)
     if (!m[3]) return new Response(page(r, s), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } })

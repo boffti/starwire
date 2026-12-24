@@ -14,6 +14,7 @@ can change without notice.
 | `briefs.json` | On a repo page | The written brief per repo: what it is, who it is for, what to know |
 | `fit.json` | On an alternatives page or a repo that replaces a product | How well each repo replaces a paid product |
 | `mentions.json` | On a repo page and the home page | Hacker News and Reddit posts that link to a repo |
+| `badges.json` | By the badge service, and when a repo page isn't found | What README badges remember: past hidden gems, old names, archived repos |
 | `art.json` | By the share-card service | The picture each repo's share card uses |
 
 ## data.json
@@ -79,6 +80,8 @@ Field names are one or two letters because every visitor downloads this file.
 | `hy` | Yesterday's trending score, for the rank arrows | When it was trending |
 | `hs` | Star count per day as `[date, stars]`, at most the last 30 days | Always |
 | `sp` | Stars on the day it was first listed | Always |
+| `gm` | Its hidden gem badge: the name and language colour it had when it first made the list | When it has been a hidden gem |
+| `hb` | Its best place on its sub-area's Trending list in the last 30 days: 1 to 5, or 6 for lower down | When it was on it |
 | `hp` | Homepage link | When it has one |
 | `ho` | Has a hosted version: `f` with a free plan, `p` paid only, `y` yes | When it has one |
 | `oi` | The owner's GitHub account number | Always |
@@ -101,6 +104,17 @@ An object keyed by `owner/name`.
 | `opened`, `closed` | Issues opened and closed in the last 90 days |
 | `gfi` | Open issues labelled as good first issues |
 | `guide` | Whether the repo has a contributing guide |
+
+## badges.json
+
+Each update reads the last version and carries it forward, so it holds things the other files forget.
+
+| Field | Meaning |
+|---|---|
+| `gems` | Every repo that has been a hidden gem since November 2026: `owner/name` to `[name, colour]` on the day it first was |
+| `hot` | The last 30 days on Trending: `owner/name` to `[date, place]` pairs, best first, without days that were beaten later |
+| `was` | Old `owner/name` (lowercase) to the name listed now |
+| `archived` | Repos that were listed and are now archived: `owner/name` to `[area, sub-area]` |
 
 ## briefs.json
 

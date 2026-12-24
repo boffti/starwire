@@ -5,7 +5,7 @@ import { avatar } from "./avatar.js"
 import { checks } from "./signal.js"
 import { licenseText } from "./license.js"
 import { setupOf, setupMark } from "./setup.js"
-import { badgeSVG, badgeText, isGem } from "./badge.js"
+import { badgeSVG, badgeText, wasGem } from "./badge.js"
 import { readmeFragment } from "./readme.js"
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
@@ -43,7 +43,7 @@ export function repoPage(repo, ctx) {
 }
 
 const BACK = `<button type="button" class="rp-back" data-back>${svg('<path d="m15 18-6-6 6-6"/>').replace("<svg", '<svg style="fill:none;stroke:currentColor;stroke-width:2"')}Back to the list</button>`
-export const missingPage = (name) => `<div class="rp-top">${BACK}</div><p class="rp-missing">${name ? `${esc(name)} isn't on starwire.` : "No repo picked."} <a href="https://github.com/boffti/starwire/issues/new?template=submit-repo.yml" target="_blank" rel="noopener">Submit it</a> if it should be.</p>`
+export const missingPage = (name, archived) => `<div class="rp-top">${BACK}</div><p class="rp-missing">${archived ? `${esc(name)} was on starwire until its owner archived it. It's still <a href="https://github.com/${esc(name)}" target="_blank" rel="noopener">on GitHub</a>.</p>` : `${name ? `${esc(name)} isn't on starwire.` : "No repo picked."} <a href="https://github.com/boffti/starwire/issues/new?template=submit-repo.yml" target="_blank" rel="noopener">Submit it</a> if it should be.</p>`}`
 
 function render(saved) {
   const [owner, name] = r.r.split("/")
@@ -328,9 +328,9 @@ function startCard(v) {
 }
 // Every badge this repo can wear, drawn here by the same code that serves it. Pressing one copies its Markdown
 function badgePicker() {
-  const kinds = [...(isGem(r) ? ["gem-large", "gem"] : []), "badge-large", "badge"]
+  const kinds = [...(wasGem(r) ? ["gem-large", "gem"] : []), "badge-large", "badge"]
   return `<div popover id="badges" class="badges" role="dialog" aria-labelledby="badges-h"><div class="badges-head"><h3 id="badges-h">Badges for your README</h3><button type="button" popovertarget="badges" popovertargetaction="hide" aria-label="Close">&times;</button></div>
-    <p>Pick one to copy its Markdown. ${isGem(r) ? "The hidden gem badge is yours to keep. The category badge updates as the list does." : "Its words update as the list does."}</p>
+    <p>Pick one to copy its Markdown. ${wasGem(r) ? "The hidden gem badge is yours to keep. The category badge updates as the list does." : "Its words update as the list does."}</p>
     <ul>${kinds.map((k) => `<li><button type="button" data-badge="${k}"><img src="data:image/svg+xml,${encodeURIComponent(badgeSVG(k, r, repos, SUB))}" alt="${k.startsWith("gem") ? "Hidden gem" : esc(badgeText(r, repos, SUB).label)}, ${k.endsWith("large") ? "large" : "small"}"><span>Copy</span></button></li>`).join("")}</ul></div>`
 }
 
