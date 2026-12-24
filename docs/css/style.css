@@ -179,7 +179,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .list .line { flex: 1; min-width: 0; -webkit-line-clamp: 1; }
 .list .topics { display: none; }
 .list .meta { margin: 0; flex: none; justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; } /* sized by its content, so a long gain label pushes the description instead of covering it */
-.list .promo { display: none; }
 
 /* first-visit overview above the list; hides with the page header on pages that have none */
 .welcome { margin-bottom: 16px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--radius); background: radial-gradient(120% 120% at 100% 0%, var(--green-soft), transparent 60%), var(--panel); }
@@ -275,17 +274,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 #doorbar .door { gap: 14px; }
 #doorbar .door-text p { margin-top: 8px; }
 #doorbar .door-repo { margin-top: 0; }
-
-/* StarDash in the results */
-.promo {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 18px;
-  border-radius: var(--radius); border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
-  background: radial-gradient(120% 90% at 100% 0%, var(--green-soft), transparent 60%), var(--panel); text-decoration: none;
-}
-.promo small { color: var(--muted); font-size: 12px; }
-.promo strong { display: block; font-size: 17px; letter-spacing: -0.02em; margin-top: 4px; }
-.promo p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
-.promo span { color: var(--accent); font-weight: 600; font-size: 13.5px; }
 
 .empty { grid-column: 1 / -1; padding: 48px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
 .empty button { margin-top: 12px; }
@@ -462,7 +450,7 @@ html { scrollbar-gutter: stable; }
 
 /* what the settings hide */
 .no-topics .repo .topics, .no-gain .repo .rise, .no-picked .repo .pill.picked { display: none; }
-.no-stardash .promo, .no-stardash .p-promo { display: none; }
+.no-stardash .p-promo { display: none; }
 .no-list-card #side-promo { display: none; }
 
 /* areas in the sidebar open into their subareas */
