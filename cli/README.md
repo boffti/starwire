@@ -1,35 +1,76 @@
 # starwire
 
-Find open source worth a look from your terminal: trending repos, hidden gems and alternatives to paid apps. It is the
-list from [starwire.foo](https://starwire.foo), refreshed once a day.
+Find open source worth a look, from your terminal: what's trending, hidden gems, and alternatives to the apps you pay
+for.
+
+```
+$ npx starwire alt notion -n 3
+
+Open source alternatives to Notion 3 of 13
+
+  1  toeverything/AFFiNE  ★ 83.3k  +223 this week  TypeScript
+     Open-source workspace for docs, whiteboards and planning with CRDT sync
+  2  AppFlowy-IO/AppFlowy  ★ 80.8k  +251 this week  Dart
+     Open source workspace for notes, wikis, and projects, with local data control
+  3  siyuan-note/siyuan  ★ 47.8k  +80 this week  TypeScript
+     Local-first markdown note app with AI agent access and self-hosted sync
+```
+
+It searches the list behind [starwire.foo](https://starwire.foo): over 5,700 repos, each with a one-line summary, and
+alternatives to about 700 products. The list is refreshed once a day.
+
+## Get it
+
+Run it without installing:
 
 ```bash
 npx starwire
-npx starwire alt notion
 ```
 
-Or install it with `npm install -g starwire`. It needs Node 22 or newer.
+Or install it, and type `starwire` from then on:
+
+```bash
+npm install -g starwire
+```
+
+It needs [Node.js](https://nodejs.org) 22 or newer. There is no account and no key.
 
 ## Commands
 
 | Command | What it shows |
 |---|---|
-| `starwire` | Trending this week |
+| `starwire` | Trending this week: the most stars gained for a repo's size |
 | `starwire gems` | Trending repos under 1,000 stars |
-| `starwire new` | Latest picks |
-| `starwire search postgres gui` | Search the list |
+| `starwire new` | The latest additions to the list |
+| `starwire search postgres gui` | Repos that match your words |
 | `starwire alt notion` | Open source alternatives to a product, most stars first |
-| `starwire alt` | Every product with an alternative |
-| `starwire show starship/starship` | One repo in detail |
-| `starwire open starship/starship` | Its page on starwire, in your browser |
+| `starwire alt` | Every product with an alternative, most first. Add `-n 30` for the top 30 |
+| `starwire show starship/starship` | One repo in detail: license, platforms, last push and more |
+| `starwire open starship/starship` | Its starwire page, in your browser |
 | `starwire areas` | The areas you can filter by |
 
-Narrow any list, and combine filters as you like:
+## Options
+
+| Option | What it does | Examples |
+|---|---|---|
+| `-a`, `--area` | Only one area, or a smaller one inside it | `security`, `databases`, `dev/terminal` |
+| `-l`, `--lang` | Only one main language | `rust`, `typescript` |
+| `-f`, `--form` | Only one kind of thing | `cli`, `desktop-app`, `self-hosted`, `library` |
+| `-p`, `--platform` | Only what runs there | `macos`, `linux`, `windows`, `docker` |
+| `-n`, `--limit` | How many to show. The default is 10 | `25` |
+| `--json` | Print JSON instead of text | |
+| `-h`, `--help` | Print the help | |
+| `-v`, `--version` | Print the version | |
+
+The filters work with every list, and together:
 
 ```bash
-starwire --area databases --lang rust
-starwire gems --form cli --platform macos --limit 20
+starwire gems --form cli --platform macos
+starwire search backup --area infra
+starwire new --area coding-agents -n 5
 ```
+
+Color is used only in a terminal, and not when `NO_COLOR` is set.
 
 ## In scripts and coding agents
 
@@ -49,11 +90,17 @@ Messages about 1 and 2 go to stderr.
 
 ## What it does on your computer
 
-It downloads the public list from GitHub (about 1.3 MB) and keeps a copy in `~/.cache/starwire`, checking for a newer one
-when the copy is over six hours old. Without a connection it uses that copy. It has no dependencies, needs no account
-and sends no usage data.
+It downloads the public list from GitHub (about 1.3 MB) and keeps a copy, checking for a newer one when the copy is
+over six hours old. Without a connection it uses that copy. It has no dependencies and sends no usage data.
+
+The copy is in `~/.cache/starwire`, or in `%LOCALAPPDATA%\starwire` on Windows. Delete that folder at any time.
+
+It is tested on macOS. It should work on Linux and Windows too, but hasn't been tried there yet: please
+[report anything that breaks](https://github.com/boffti/starwire/issues).
 
 ## Working on it
+
+From a copy of [the repo](https://github.com/boffti/starwire):
 
 ```bash
 node cli/starwire.js
