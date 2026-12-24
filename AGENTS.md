@@ -14,6 +14,7 @@ welcome; this file says how the repo is put together and what to check before a 
 | `data/README.md`, `docs/data/README.md` | Docs for the data files | Yes |
 | `newsletter/` | The weekly email's template and builder | Yes |
 | `share/` | The badge and share-card service at `r.starwire.foo` | Yes |
+| `cli/` | The `starwire` command for the terminal, published to npm. It reads `data/repos.json` and the site's `docs/js/search.js` | Yes |
 | `.github/stamp.mjs` | Versions the site's code at deploy time | Yes |
 
 A pull request that edits a generated file is closed, because the next update overwrites it.
