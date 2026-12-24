@@ -18,7 +18,7 @@ import { signs, summary } from "./vitals.js"
 import { weight } from "./signal.js"
 import { SETUP_KINDS, setupOf, setupMark } from "./setup.js"
 import { LICENSE_KINDS, licenseKind, licenseText } from "./license.js"
-import { repoPage, briefSection, missingPage, showReadme, copyClone, altPage, altIndex, altGroups, replacesOf, stackFor, KIND, SITE_LOGO } from "./repo.js"
+import { repoPage, briefSection, missingPage, showReadme, copyClone, altPage, altIndex, altAnswer, altGroups, replacesOf, stackFor, KIND, SITE_LOGO } from "./repo.js"
 
 // collections.json is written by hand (see CONTRIBUTING.md); the site works the same without it
 const [data, collections] = await Promise.all([fetch("data/data.json").then((r) => r.json()), fetch("collections.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])])
@@ -396,28 +396,43 @@ $("#results").before(railWrap)
 // the pre-drawn landing pages are written by the build and can be a version behind index.html: make the chips' holder if the page lacks it
 if (!$("#applied")) $("#filters-btn").insertAdjacentHTML("afterend", '<span class="applied" id="applied" aria-label="Filters applied"></span>')
 const railFits = () => railWrap.clientWidth >= RAIL_MIN
-// First visit: a short overview above the list. "Got it" removes it for good, remembered in this browser only.
-// ponytail: one card, no step-by-step tour; build the tour only if people still miss things.
-const WELCOME_KEY = "starwire-welcome"
-let welcomed = true // if storage is blocked we can't remember a dismissal, so don't show it at all
-try { welcomed = !!localStorage.getItem(WELCOME_KEY) } catch {}
-if (!welcomed) {
-  const tip = (icon, title, text) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><div><b>${title}</b><span>${text}</span></div></li>`
-  const w = document.createElement("section"); w.className = "welcome"; w.setAttribute("aria-label", "New here?")
-  const MAIL = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', FIND = '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
-  const KNOBS = '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>'
-  w.innerHTML = `<div class="welcome-head"><strong>New here? What you can do on starwire</strong><button type="button" class="btn">Got it</button></div><ul>
-    ${tip(I.trending, "A ranked list, fresh every day", "Open source repos worth a look, ordered by the stars they gained for their size and five signs of a healthy project. Sort changes the order.")}
-    ${tip(I[""], "Sidebar views and filters", "The left sidebar has Trending, Hidden gems, New this week and every area. Filters narrow any list by kind, platform, license and more.")}
-    ${tip(FIND, "Search, or jump with a key", "Search repos, topics and languages from the top bar; / puts you in the box. Ctrl/Cmd K jumps to a repo, area or language.")}
-    ${tip(I.alt, "Alternatives to paid tools", "Pick a product you pay for, like Notion or Slack, and see the open source projects that could replace it.")}
-    ${tip(I.col, "Collections: ready-made stacks", "Sets of tools for one job, such as running an online store, with an open source pick for each need.")}
-    ${tip(I.saved, "Save repos for later", "The bookmark on any repo keeps it under Saved. Saves stay in this browser, with no account.")}
-    ${tip(MAIL, "Newsletter and RSS", "The Newsletter button sends one short email a week. The RSS button has feeds for the day's best and for every new pick.")}
-    ${tip(KNOBS, "Settings: make it yours", "The gear sets the theme, default sort and layout, what each card shows, and can hide AI repos or the side cards.")}</ul>`
-  document.querySelector(".page-head").after(w)
-  w.querySelector("button").addEventListener("click", () => { w.remove(); try { localStorage.setItem(WELCOME_KEY, "1") } catch {} })
+// The top of the home page asks what you want to replace and answers it there, from the same scores as the alternatives
+// pages. Made here, not in index.html, so a pre-drawn or cached page gets it too.
+const askEl = document.createElement("section")
+askEl.className = "ask"; askEl.hidden = true; askEl.setAttribute("aria-labelledby", "ask-h")
+document.querySelector(".page-head").before(askEl)
+const ASK_STACKS = [["freelancers", "Freelancers"], ["small-business", "Small businesses"], ["designers", "Designers"], ["households", "Households"], ["privacy-minded", "Privacy-minded"]].filter(([id]) => COL.has(id))
+let asked = ""
+async function answer(name) {
+  if (asked === name) return
+  asked = name
+  askEl.querySelectorAll("[data-ask]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ask === name)))
+  vitals ??= fetch("data/vitals.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({}))
+  fits ??= fetch("data/fit.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({}))
+  const [v, f] = await Promise.all([vitals, fits])
+  if (asked === name) askEl.querySelector(".ask-a").innerHTML = altAnswer(name, { repos, vitals: v, fit: f, today: TODAY })
 }
+function drawAsk() {
+  const names = KNOWN.map((k) => ALTS.get(k.toLowerCase())).filter((g) => g && g.repos.length >= 3).slice(0, 8).map((g) => g.name)
+  if (!names.length) return
+  askEl.innerHTML = `<div class="ask-q"><h2 id="ask-h">Find the open source tool that fits</h2>
+    <form><label for="ask-in">What do you want to replace, or do?</label>
+      <div class="ask-box"><input id="ask-in" type="search" list="ask-list" placeholder="Notion, or edit a PDF" autocomplete="off"><button class="btn primary">Find</button></div>
+      <datalist id="ask-list">${[...ALTS.values()].map((g) => `<option value="${esc(g.name)}">`).join("")}</datalist></form>
+    <div class="ask-chips" role="group" aria-label="Popular products">${names.map((n) => `<button type="button" data-ask="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("")}<a href="?alt=all" data-door="ask">All ${ALTS.size} products</a></div>
+    ${ASK_STACKS.length ? `<p class="ask-stacks">Ready-made stacks: ${ASK_STACKS.map(([id, t]) => `<a href="?col=${id}" data-door="ask">${t}</a>`).join("")}<a href="?col=all" data-door="ask">All ${collections.length}</a></p>` : ""}</div>
+    <div class="ask-a" aria-live="polite"></div>`
+  answer(names[0])
+}
+const productIn = (text) => ALTS.get(text.trim().toLowerCase())
+askEl.addEventListener("input", (e) => { const g = productIn(e.target.value); if (g) answer(g.name) })
+askEl.addEventListener("submit", (e) => { e.preventDefault()
+  const q = askEl.querySelector("input").value.trim(), g = productIn(q)
+  if (q) navigate(g ? `?alt=${encodeURIComponent(g.name)}` : `?q=${encodeURIComponent(q)}`) })
+askEl.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ask]"); if (b) return void answer(b.dataset.ask)
+  const a = inApp(e); if (a) { e.preventDefault(); count("door/ask", "Doorway"); navigate(a.getAttribute("href")) }
+})
 
 // Where the day's repos are being talked about: each repo's most upvoted recent post, second in the bar. Four show at
 // a time and the rest take turns, one row swapped every few seconds, so a visitor who lingers sees more of them.
@@ -571,6 +586,9 @@ function render() {
   const barOk = prefs.doors && !col && ["", "trending", "gems", "new", "multi"].includes(state.f)
   const railOn = rail(barOk && railFits()) // before the columns are counted: the bar narrows the list
   railEl.classList.toggle("no-gem", state.f === "gems") // the gem card would repeat the list beside it
+  if (home && !askEl.firstChild) drawAsk()
+  askEl.hidden = !home || !askEl.firstChild
+  railEl.classList.toggle("no-alt", !askEl.hidden) // the question above already offers the alternatives
   const cols = getComputedStyle(el).gridTemplateColumns.split(" ").length
   const page = list.slice(0, state.shown).map(layout === "wire" ? row : card)
   if (heroed) page.shift()
@@ -578,7 +596,7 @@ function render() {
   // doorways on the plain home list only: in the bar when it is showing, else between the rows, last one first so each lands on a whole row
   if (home && !railOn && prefs.doors) { const at = layout === "cards" ? DOOR_ROWS.map((r) => r * cols) : DOOR_ITEMS
     if (!talkLoading) loadTalk().then((h) => { if (h && !state.page) render() }) // the posts arrive after the first draw; draw once more with their card
-    const d = doors(); if (talkHtml) d.splice(1, 0, talkHtml) // second, after the alternatives
+    const d = doors().filter((x) => askEl.hidden || !x.includes('aria-label="Open source alternatives"')); if (talkHtml) d.unshift(talkHtml)
     d.map((d, i) => [at[i], d]).reverse().forEach(([i, d]) => { if (page.length > i) page.splice(i, 0, d) }) }
   const empty = state.f === "saved" && !saved.length
     ? `<div class="empty">Nothing saved yet. Use the bookmark on any repo to keep it here.<br>Saves stay in this browser.</div>`

@@ -180,19 +180,46 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .list .topics { display: none; }
 .list .meta { margin: 0; flex: none; justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; } /* sized by its content, so a long gain label pushes the description instead of covering it */
 
-/* first-visit overview above the list; hides with the page header on pages that have none */
-.welcome { margin-bottom: 16px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--radius); background: radial-gradient(120% 120% at 100% 0%, var(--green-soft), transparent 60%), var(--panel); }
-.page-head[hidden] + .welcome { display: none; }
-.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.welcome-head strong { font-size: 15.5px; letter-spacing: -0.01em; }
-.welcome-head .btn { height: 32px; font-size: 13.5px; flex: none; }
-.welcome ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 12px 24px; }
-.welcome li { display: flex; gap: 10px; }
-.welcome li svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.welcome li b { display: block; font-size: 13.5px; font-weight: 600; }
-.welcome li span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-/* phones get the eight titles as a two-column map; the explanations would fill two screens */
-@media (max-width: 760px) { .welcome ul { grid-template-columns: 1fr 1fr; gap: 10px 12px; } .welcome li span { display: none; } .welcome li b { font-weight: 500; } }
+/* the home page's opening question, with its answer beside it (drawAsk in app.js) */
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px 40px; margin: 8px 0 28px; }
+.ask[hidden] { display: none; }
+.ask h2 { margin: 0 0 18px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.ask label { display: block; margin-bottom: 8px; font-size: 15px; }
+.ask-box { display: flex; gap: 8px; }
+.ask-box input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--muted); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
+.ask-box input::placeholder { color: var(--muted); }
+.ask-box .btn { height: 44px; padding: 0 20px; font-size: 15px; }
+.ask-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.ask-chips button { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; }
+.ask-chips button:hover { border-color: var(--muted); }
+.ask-chips button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--ink); }
+.ask-chips a, .ask-a p a { color: var(--accent); font-size: 13.5px; text-decoration: none; }
+.ask-chips a { padding: 6px; }
+.ask-stacks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 16px 0 0; font-size: 13.5px; color: var(--muted); }
+.ask-stacks a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--line); }
+.ask a:hover { text-decoration: underline; text-decoration-color: currentColor; }
+.ask-a { min-height: 268px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); } /* the height of three rows, so the list below holds still while the scores load */
+.ask-a h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+.ask-a ol { list-style: none; margin: 0; padding: 0; }
+.ask-a li + li { border-top: 1px solid var(--line); }
+.ask-a li a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 11px 0; text-decoration: none; }
+.ask-a li a:hover { text-decoration: none; } .ask-a li a:hover .ask-who b { text-decoration: underline; }
+.ask-a :is(img, .ask-who) { grid-row: 1 / 3; }
+.ask-a .su { grid-column: 3; justify-self: end; }
+.ask-a img { border-radius: 8px; background: var(--raise); }
+.ask-who b, .ask-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-who b { font-size: 15px; font-weight: 600; } .ask-who small { font-size: 13px; color: var(--muted); }
+.ask-fit { display: flex; align-items: center; justify-self: end; gap: 10px; } .ask-fit b { min-width: 2.6em; text-align: right; font-size: 15px; font-weight: 600; }
+.ask .su { font-size: 13px; } .ask .su b { font-weight: 500; }
+.ask-a p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 1080px) { .ask { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .ask { gap: 18px; margin: 4px 0 24px; }
+  .ask h2 { font-size: 27px; margin-bottom: 14px; }
+  .ask-chips button { min-height: 36px; }
+  .ask-a { padding: 14px; }
+  .ask-a .ask-fit .fit-dots { display: none; } /* the share says it here; the marks are on the product's page */
+}
 /* doorways in the home list: a full row each, into alternatives, a collection and a hidden gem */
 .door { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); align-items: center; gap: 12px 28px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--raise) 45%, var(--panel)); }
 .door small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
@@ -234,7 +261,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .list .door + .repo, .wire .door + .wrow { border-top: 1px solid var(--line); }
 @media (max-width: 760px) { .door { grid-template-columns: 1fr; padding: 16px; } }
 /* wide windows: the doorways leave the list for a bar on the right that stays in view */
-#doorbar.no-gem .door[aria-label="A hidden gem"] { display: none; }
+#doorbar.no-gem .door[aria-label="A hidden gem"], #doorbar.no-alt .door[aria-label="Open source alternatives"] { display: none; }
 .with-rail.on { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 16px; align-items: start; }
 /* no scroll of its own: a bar taller than the window moves with the page until its last card is in view, then stays put. --h is its height, kept by app.js */
 #doorbar { position: sticky; top: min(68px, calc(100vh - var(--h, 0px) - 12px)); display: flex; flex-direction: column; gap: 12px; }
@@ -880,12 +907,12 @@ body[data-cols="one"] #savedbar { display: none; }
 .rp .fit small { font-size: 12px; color: var(--muted); }
 .rp .fit-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .rp .fit-row small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rp .fit-dots { display: flex; gap: 4px; }
-.rp .fit-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--green) 70%, var(--line)); }
-.rp .fit-dots i.core { border-radius: 3px; }
-.rp .fit-dots i.m-y { background: var(--green); }
-.rp .fit-dots i.m-p { background: linear-gradient(90deg, var(--green) 50%, transparent 50%); }
-.rp .fit-dots i.m-n { border-color: var(--line); }
+:is(.rp, .ask) .fit-dots { display: flex; gap: 4px; }
+:is(.rp, .ask) .fit-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--green) 70%, var(--line)); }
+:is(.rp, .ask) .fit-dots i.core { border-radius: 3px; }
+:is(.rp, .ask) .fit-dots i.m-y { background: var(--green); }
+:is(.rp, .ask) .fit-dots i.m-p { background: linear-gradient(90deg, var(--green) 50%, transparent 50%); }
+:is(.rp, .ask) .fit-dots i.m-n { border-color: var(--line); }
 /* the reading in words under each alternative, and the line behind every mark */
 .rp .alt-table tr.ev { border-top: 0; }
 .rp .alt-table tr.ev:hover { background: none; }

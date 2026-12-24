@@ -226,6 +226,22 @@ export function stackFor(needs, ctx) {
 }
 const healthy = (x) => { const v = vitals[x.r]; if (!v) return -1; const s = signs(v, today); return [s.activity, s.release, s.issues].filter((y) => y.level === "good").length }
 
+// one mark per job on the product's checklist, in its order; square marks are core jobs
+const fitDots = (jobs, f) => `<span class="fit-dots">${jobs.map(([j, w], i) => `<i class="m-${f[2][i]}${w === 2 ? " core" : ""}" title="${esc(`${j}: ${f[2][i] === "y" ? "yes" : f[2][i] === "p" ? "partly" : "not shown"}${f[3][i] ? `. "${f[3][i]}"` : ""}`)}"></i>`).join("")}</span>`
+
+// the home page's answer to "what do you want to replace?": the top three, vetted like a collection's picks because the
+// front page recommends them. When none passes, the closest ones show under a heading that says so
+export function altAnswer(name, ctx) {
+  ({ repos, vitals, today } = ctx); fit = ctx.fit ?? {}
+  const g = altGroups(repos).get(altKey(name)), jobs = fit.products?.[altKey(name)]?.jobs ?? []
+  const all = [...g.repos].sort(byFit(g)), good = all.filter((x) => (fitOf(g, x)?.[0] ?? 0) >= MIN_FIT && vetted(x, today))
+  return `<h3>${good.length ? `Instead of ${esc(g.name)}, use` : `Closest to ${esc(g.name)} so far`}</h3>
+    <ol>${(good.length ? good : all).slice(0, 3).map((x) => { const f = fitOf(g, x), [owner, nm] = x.r.split("/"), su = setupOf(x.fo, x.ho)
+      return `<li><a href="?page=${encodeURIComponent(x.r)}" data-door="ask"><img src="${esc(avatar(owner, 72))}" alt="" width="36" height="36"><span class="ask-who"><b>${esc(nm)}</b><small>${esc(x.l || owner)}</small></span>
+        ${f ? `<span class="ask-fit"><b>${Math.round(f[0] * 100)}%</b>${fitDots(jobs, f)}</span>` : ""}${su ? setupMark(su) : ""}</a></li>` }).join("")}</ol>
+    <p>${jobs.length ? `The share of what ${esc(g.name)} does that each one covers.` : ""} <a href="?alt=${encodeURIComponent(g.name)}" data-door="ask">${all.length > 1 ? `Compare all ${all.length}` : "See the details"}</a></p>`
+}
+
 export function altPage(name, ctx) {
   ({ repos, vitals, today } = ctx); FORM = new Map(ctx.TX.forms); fit = ctx.fit ?? {}
   const groups = altGroups(repos), g = groups.get(altKey(name))
@@ -234,9 +250,8 @@ export function altPage(name, ctx) {
   // best fit first (how much of the checklist it covers), then the healthiest, then most stars
   const rows = [...g.repos].sort(byFit(g)), P = fit.products?.[altKey(g.name)]
   const jobs = P?.jobs ?? []
-  const dots = (f) => `<span class="fit-dots">${jobs.map(([j, w], i) => `<i class="m-${f[2][i]}${w === 2 ? " core" : ""}" title="${esc(`${j}: ${f[2][i] === "y" ? "yes" : f[2][i] === "p" ? "partly" : "not shown"}${f[3][i] ? `. "${f[3][i]}"` : ""}`)}"></i>`).join("")}</span>`
   // what it is comes first, the score second: 86% of a checklist is not 86% suitable
-  const fitCell = (x) => { const f = fitOf(g, x); return f ? `<span class="fit"><b>${KIND[f[1]]}</b></span><span class="fit-row">${dots(f)}<small>${Math.round(f[0] * 100)}%</small></span>` : `<span class="muted">Not checked yet</span>` }
+  const fitCell = (x) => { const f = fitOf(g, x); return f ? `<span class="fit"><b>${KIND[f[1]]}</b></span><span class="fit-row">${fitDots(jobs, f)}<small>${Math.round(f[0] * 100)}%</small></span>` : `<span class="muted">Not checked yet</span>` }
   // the reading in words under each project: the core jobs, then what is partial or absent. The line behind every
   // mark opens underneath (a <details>, so it works by tap and keyboard, not only on hover)
   const at = (f, c) => jobs.filter((_, i) => f[2][i] === c).map(([j]) => esc(j)).join("; ")
