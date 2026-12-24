@@ -15,7 +15,7 @@ const repo = (name, o = {}) => ({
   createdAt: "2026-01-01T00:00:00Z", pushedAt: "2026-01-02T00:00:00Z", firstSeen: "2026-01-03", picks: 1, ...o,
 })
 const repos = [
-  repo("big/routine", { stars: 200000, starsThisWeek: 500 }),
+  repo("big/routine", { stars: 200000, starsThisWeek: 500, alternativeTo: ["Weights & Biases", "Weights $HOME", "Weights Pro"] }),
   repo("small/gem", { stars: 900, starsThisWeek: 300, area: "data", subarea: "databases", line: "Desktop client for Postgres" }),
   repo("quiet/notes", { trending: false, starsThisWeek: null, language: null, stars: 40, firstSeen: "2026-02-01", alternativeTo: ["Notion", "Notion Calendar"] }),
   repo("other/notes", { trending: false, stars: 80, alternativeTo: ["Notion"], line: "Notes \x1b]0;hijack\x07\x1b[31mred\nline \u202egnp.exe\u200b\u2028end" }),
@@ -56,6 +56,10 @@ test("alternatives", () => {
   assert.deepEqual(names(["alt", "calendar"]), ["quiet/notes"])
   assert.match(run(["alt", "noti"]).stderr, /Which one\?/)
   assert.equal(run(["alt", "zzz"]).status, 1)
+  // the suggested commands can be pasted: names the shell would trip on are quoted, the rest stay plain
+  const asked = run(["alt", "weights"]).stderr
+  for (const line of ['alt "Weights & Biases"', 'alt "Weights \\$HOME"', "alt Weights Pro"]) assert.ok(asked.includes(`  starwire ${line}\n`), asked)
+  assert.match(run(["alt", "a & b"]).stderr, /starwire search "a & b"/)
 })
 
 test("one repo", () => {

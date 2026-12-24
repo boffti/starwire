@@ -109,12 +109,12 @@ async function search(repos, q) {
   return [...(find(q + " ") ?? [])].sort((a, b) => b[1] - a[1]).map(([d]) => d.r) // the space says the last word is finished
 }
 
-function findRepo(repos, arg) {
-  if (!arg) misuse("Which repo? For example: starwire show starship/starship")
-  const name = arg.toLowerCase().replace(/^(https?:\/\/)?(www\.)?github\.com\//, "").replace(/(\.git)?\/?$/, "")
+function findRepo(repos, asked) {
+  if (!asked) misuse("Which repo? For example: starwire show starship/starship")
+  const name = asked.toLowerCase().replace(/^(https?:\/\/)?(www\.)?github\.com\//, "").replace(/(\.git)?\/?$/, "")
   const hits = repos.filter((r) => (name.includes("/") ? r.repo : r.repo.split("/")[1]).toLowerCase() === name)
-  if (hits.length > 1) misuse(`More than one repo is called ${arg}:\n${hits.sort(byStars).map((r) => `  ${r.repo}`).join("\n")}`)
-  return hits[0] ?? fail(`${arg} isn't on starwire. Try: starwire search ${name.split("/").at(-1)}`)
+  if (hits.length > 1) misuse(`More than one repo is called ${asked}:\n${hits.sort(byStars).map((r) => `  ${r.repo}`).join("\n")}`)
+  return hits[0] ?? fail(`${asked} isn't on starwire. Try: starwire search ${arg(name.split("/").at(-1))}`)
 }
 
 // ---- printing
@@ -127,6 +127,8 @@ const link = (s, url) => (color ? `\x1b]8;;${url}\x1b\\${s}\x1b]8;;\x1b\\` : s)
 // some of this is other people's text: keep escape codes, line breaks and invisible characters (marks that reverse the
 // direction of text among them) away from the terminal
 const clean = (s) => stripVTControlCharacters(String(s)).replace(/\p{Cf}+/gu, "").replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ")
+// a name inside a command we suggest: quoted when the shell would trip on it, as with the & in Weights & Biases
+const arg = (s) => (/^[\p{L}\p{N} ._+/:-]*$/u.test((s = clean(s))) ? s : `"${s.replace(/["$`\\]/g, "\\$&")}"`)
 const cut = (s, w) => (tty && s.length > w ? s.slice(0, Math.max(1, w - 1)).trimEnd() + "…" : s)
 const num = (n) => (n < 1000 ? `${n}` : Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n).toLowerCase())
 const page = (r) => `https://starwire.foo/?page=${r.repo}`
@@ -174,7 +176,7 @@ async function main() {
   const { values: o, positionals: [cmd = "trending", ...rest] } = parsed, words = rest.join(" ").trim()
   if (o.help || cmd === "help") return process.stdout.write(HELP)
   if (o.version) return console.log(JSON.parse(readFileSync(new URL("package.json", import.meta.url))).version)
-  if (!["trending", "gems", "new", "search", "alt", "show", "open", "areas"].includes(cmd)) misuse(`No command called "${cmd}". Try: starwire search ${[cmd, words].join(" ").trim()}`)
+  if (!["trending", "gems", "new", "search", "alt", "show", "open", "areas"].includes(cmd)) misuse(`No command called "${cmd}". Try: starwire search ${arg([cmd, words].join(" ").trim())}`)
   if (o.limit !== undefined && !/^[1-9]\d*$/.test(o.limit)) misuse("--limit takes a whole number from 1 up.")
   if (cmd === "search" && !words) misuse("Search for what? For example: starwire search postgres gui")
   const limited = o.limit !== undefined
@@ -203,9 +205,9 @@ async function main() {
     return some.forEach(([p, n]) => console.log(`${dim(String(n).padStart(4))}  ${clean(p)}`))
   }
   const near = products.map((p) => p[0]).filter((p) => plain(p).includes(q)), hit = near.find((p) => plain(p) === q) ?? (near.length === 1 && near[0])
-  if (!hit && near.length) misuse(`Which one?\n${near.map((p) => `  starwire alt ${clean(p)}`).join("\n")}`)
+  if (!hit && near.length) misuse(`Which one?\n${near.map((p) => `  starwire alt ${arg(p)}`).join("\n")}`)
   if (!hit && o.json) return console.log("[]")
-  if (!hit) fail(`No alternatives to "${words}" on the list yet. Try: starwire search ${words}`)
+  if (!hit) fail(`No alternatives to "${words}" on the list yet. Try: starwire search ${arg(words)}`)
   list(repos.filter((r) => r.alternativeTo.includes(hit)).sort(byStars), o, { title: `Open source alternatives to ${clean(hit)}` })
   const others = near.filter((p) => p !== hit)
   if (others.length && !o.json) console.log(dim(`\nSimilar names: ${clean(others.join(", "))}`))
