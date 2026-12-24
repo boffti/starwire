@@ -16,7 +16,7 @@ If your repo is on starwire, its page there has a **Get a badge** button under "
 [![Featured on starwire](https://r.starwire.foo/owner/repo/badge-large.svg)](https://starwire.foo/?page=owner/repo&ref=badge)
 ```
 
-- **Category badge** (`badge-large.svg`, or `badge.svg` to match a row of small badges). Each area has its own logo. Next to it is your category and, when you have one, your rank: top ten by stars, top five rising this week, or top ten under 1,000 stars. An arrow means trending. It updates itself.
+- **Category badge** (`badge-large.svg`, or `badge.svg` to match a row of small badges). Each area has its own symbol and colour. Next to it is your category and, when you have one, your rank: top ten by stars, top five rising this week, or top ten under 1,000 stars. It updates itself.
 - **Hidden gem badge** (`gem-large.svg` or `gem.svg`), for repos on the Hidden gems list. Your repo's name picks the cut of the stone and its language picks the colour. It stays after your repo grows.
 
 The rules are in `docs/js/badge.js`.
