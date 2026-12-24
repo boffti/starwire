@@ -12,27 +12,28 @@
 
 const TOP = 10, RISING = 5, MIN_PEERS = 5, SMALL = 1000, FLOOR = 10
 
-// r: the repo; repos: every listed repo; subName: Map "area/sub" -> name. Returns the badge's two lines, and
-// the words for the small badge when its single line would leave something out
+// r: the repo; repos: every listed repo; subName: Map "area/sub" -> name
 // fields: a, sa (area, subarea), s (stars), h (Trending score, 0 when not trending), sp (stars when first picked)
+// Returns the badge in parts: name (the subarea), rank (a number, "up" for trending, or nothing), why (the line under
+// the name), tag (the rank in words, for the small badge) and label (the whole thing in words, for screen readers)
 export function badgeText(r, repos, subName) {
   const name = subName.get(`${r.a}/${r.sa}`)
-  if (!name) return ["Open source pick", "Featured on starwire"]
+  if (!name) return { name: "Open source pick", why: "Featured on starwire", label: "Open source pick" }
   const peers = repos.filter((x) => x.a === r.a && x.sa === r.sa), small = peers.filter((x) => x.s < SMALL)
   const place = (list, score) => list.filter((x) => score(x) > score(r)).length + 1 // ties share the better place
   if (peers.length >= MIN_PEERS) {
     const rank = place(peers, (x) => x.s), k = place(peers, (x) => x.h ?? 0)
-    if (rank <= TOP) return [`#${rank} in ${name}`, "By stars, on starwire"]
-    if (r.h > 0 && k <= RISING) return [`Rising #${k} in ${name}`, "This week on starwire"]
+    if (rank <= TOP) return { name, rank, why: "By stars on starwire", tag: `#${rank}`, label: `#${rank} in ${name}` }
+    if (r.h > 0 && k <= RISING) return { name, rank: k, why: "Rising this week on starwire", tag: `rising #${k}`, label: `Rising #${k} in ${name}` }
   }
-  if (r.h > 0) return [`Trending in ${name}`, "This week on starwire"]
+  if (r.h > 0) return { name, rank: "up", why: "Trending this week on starwire", tag: "trending", label: `Trending in ${name}` }
   if (r.s < SMALL && r.s >= FLOOR && small.length >= MIN_PEERS) { // below the floor a rank is mostly ties
     const k = place(small, (x) => x.s)
-    if (k <= TOP) return [`#${k} in ${name}`, "Under 1,000 stars, on starwire", `#${k} under 1k in ${name}`]
+    if (k <= TOP) return { name, rank: k, why: "Under 1,000 stars on starwire", tag: `#${k} under 1k`, label: `#${k} under 1k in ${name}` }
   }
-  return [name, "Featured on starwire"]
+  return { name, why: "Featured on starwire", label: name }
 }
-const GEM = ["Hidden gem", "Featured on starwire"]
+const GEM = { name: "Hidden gem", why: "Featured on starwire", label: "Hidden gem" }
 export const isGem = (r) => r.h > 0 && r.s < SMALL // on the Hidden gems list today: the site offers the badge to these
 // Once earned it stays. There is no record of past gems, so this is the lasting part of the rule: picked while small
 export const wasGem = (r) => isGem(r) || (r.sp ?? SMALL) < SMALL
@@ -122,24 +123,53 @@ const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,
 const width = (t, size) => Math.round([...t].reduce((w, c) => w + (/[ilI.,:;!|' ]/.test(c) ? 0.27 : /[fjrt()\-]/.test(c) ? 0.36 : /[mwMW&%]/.test(c) ? 0.82 : /[A-Z0-9#]/.test(c) ? 0.64 : 0.56), 0) * size)
 const verdana = (t) => Math.round([...t].reduce((w, c) => w + (/[ilI.,:;!|' ]/.test(c) ? 3.8 : /[mwMW&@#%]/.test(c) ? 9.6 : /[A-Z0-9]/.test(c) ? 7.4 : 6.5), 0))
 
+// The rank is drawn, not typed: cut at angles like the logos, and the same in every browser. Lines on a 10 by 16 grid
+const GLYPH = {
+  "#": [[3.6, 1, 2.4, 15], [8, 1, 6.8, 15], [0.4, 5.4, 10, 5.4], [0, 10.6, 9.6, 10.6]],
+  0: [[3.5, 1.7, 6.5, 1.7, 8.3, 3.5, 8.3, 12.5, 6.5, 14.3, 3.5, 14.3, 1.7, 12.5, 1.7, 3.5, 3.5, 1.7, 6.5, 1.7]],
+  1: [[1.6, 5, 5.4, 2.2, 5.4, 16]],
+  2: [[1.7, 5.4, 1.7, 3.5, 3.5, 1.7, 6.5, 1.7, 8.3, 3.5, 8.3, 6.2, 1.9, 12.6, 1.9, 14.3, 10, 14.3]],
+  3: [[1.7, 4.8, 1.7, 3.5, 3.5, 1.7, 6.5, 1.7, 8.3, 3.5, 8.3, 6.3, 6.6, 8, 8.3, 9.7, 8.3, 12.5, 6.5, 14.3, 3.5, 14.3, 1.7, 12.5, 1.7, 11.2], [3.6, 8, 6.6, 8]],
+  4: [[7, 16, 7, 2.4, 1.8, 10.8, 10, 10.8]],
+  5: [[9.4, 1.7, 1.9, 1.7, 1.9, 7, 6.5, 7, 8.3, 8.8, 8.3, 12.5, 6.5, 14.3, 3.5, 14.3, 1.7, 12.5, 1.7, 11.2]],
+  6: [[8.3, 4.8, 8.3, 3.5, 6.5, 1.7, 3.5, 1.7, 1.7, 3.5, 1.7, 12.5, 3.5, 14.3, 6.5, 14.3, 8.3, 12.5, 8.3, 9, 6.5, 7.2, 1.7, 7.2]],
+  7: [[0.4, 1.7, 8.4, 1.7, 8.4, 3.6, 4, 16]],
+  8: [[6.6, 8, 8.3, 6.3, 8.3, 3.5, 6.5, 1.7, 3.5, 1.7, 1.7, 3.5, 1.7, 6.3, 3.4, 8, 6.6, 8, 8.3, 9.7, 8.3, 12.5, 6.5, 14.3, 3.5, 14.3, 1.7, 12.5, 1.7, 9.7, 3.4, 8]],
+  9: [[1.7, 11.2, 1.7, 12.5, 3.5, 14.3, 6.5, 14.3, 8.3, 12.5, 8.3, 3.5, 6.5, 1.7, 3.5, 1.7, 1.7, 3.5, 1.7, 7, 3.5, 8.8, 8.3, 8.8]],
+  up: [[0.6, 13, 5, 8, 8, 11, 14, 4], [8.4, 3.4, 14.4, 3.4, 14.4, 9.4]],
+}
+// the rank at x, y and the width it takes. The # is smaller and quieter than the number
+function rankMark(rank, x, y) {
+  if (!rank) return ["", 0]
+  const draw = (g, at, top, k, w, dim = "") => `<path d="${GLYPH[g].map((l) => l.reduce((d, v, i) => d + (i % 2 ? ` ${n1(top + v * k)}` : `${i ? "L" : "M"}${n1(at + v * k)}`), "")).join("")}" stroke-width="${w}"${dim}/>`
+  if (rank === "up") return [`<g class="n" fill="none">${draw("up", x, y + 1, 1.5, 4)}</g>`, 24]
+  const digits = [...String(rank)], out = [draw("#", x, y + 1, 0.95, 1.9, ' stroke-opacity=".65"')]
+  let at = x + 12.5
+  for (const g of digits) { out.push(draw(g, at, y, 1.62, 4.6)); at += (g === "1" ? 12.5 : 18) }
+  return [`<g class="n" fill="none">${out.join("")}</g>`, Math.ceil(at - x) - 1]
+}
+// "starwire" stands out from the rest of its line
+const brand = (why) => esc(why).replace(/starwire$/, '<tspan class="t" font-weight="600">starwire</tspan>')
+
 // 56px high, in GitHub's own type and colours. One file does for GitHub's light and dark pages: it carries its own
 // background, so it stays readable when the reader's system and GitHub disagree. The stone has one small glint, none for people who ask for less motion
-function large(r, [title, sub], gem) {
-  const w = 64 + Math.max(width(title, 17), width(sub, 12)) + 16
-  const art = gem ? stone(r, 32, 28, 20) : logo(r.a, 10, 8, 40)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="56" viewBox="0 0 ${w} 56" role="img" aria-label="${esc(`${title}. ${sub}`)}"><title>${esc(`${title}. ${sub}`)}</title>` +
-    `<style>.b{fill:#fff;stroke:#d1d9e0}.t{fill:#1f2328}.m{fill:#59636e}@media(prefers-color-scheme:dark){.b{fill:#0d1117;stroke:#3d444d}.t{fill:#f0f6fc}.m{fill:#9198a1}}@media(prefers-reduced-motion:no-preference){.g{animation:g 8s ease-in-out infinite}}@keyframes g{0%,70%{transform:translateX(0)}85%,to{transform:translateX(120px)}}</style>` +
-    `<rect class="b" x=".5" y=".5" width="${w - 1}" height="55" rx="6"/>${art}` +
+function large(r, { name, rank, why, label }, gem) {
+  const [hue, sat] = hueSat((LOGO[r.a] ?? LOGO.dev)[0]), ink = (l) => `hsl(${Math.round(hue)} ${Math.round(Math.min(sat, 0.8) * 100)}% ${l}%)`
+  const [mark, wide] = rankMark(rank, 62, 15), x = 62 + (wide ? wide + 12 : 2), w = x + Math.max(width(name, 16), width(why, 12) + 2) + 16
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="56" viewBox="0 0 ${w} 56" role="img" aria-label="${esc(`${label}. ${why}`)}"><title>${esc(`${label}. ${why}`)}</title>` +
+    `<style>.b{fill:#fff;stroke:#d1d9e0}.t{fill:#1f2328}.m{fill:#59636e}.n{stroke:${ink(38)}}@media(prefers-color-scheme:dark){.b{fill:#0d1117;stroke:#3d444d}.t{fill:#f0f6fc}.m{fill:#9198a1}.n{stroke:${ink(66)}}}@media(prefers-reduced-motion:no-preference){.g{animation:g 8s ease-in-out infinite}}@keyframes g{0%,70%{transform:translateX(0)}85%,to{transform:translateX(120px)}}</style>` +
+    `<rect class="b" x=".5" y=".5" width="${w - 1}" height="55" rx="6"/>${gem ? stone(r, 32, 28, 20) : logo(r.a, 10, 8, 40)}${mark}` +
     // the glint waits off to the left of the stone, held inside a small viewport of its own so no clip-path id is needed
     (gem ? `<svg x="16" y="10" width="32" height="36"><path class="g" d="M-30-6h8L-34 42h-8z" fill="#fff" fill-opacity=".4"/></svg>` : "") +
-    `<g font-family="${FONT}"><text class="t" x="64" y="26" font-size="17" font-weight="600" textLength="${width(title, 17)}">${esc(title)}</text><text class="m" x="64" y="43" font-size="12" textLength="${width(sub, 12)}">${esc(sub)}</text></g></svg>`
+    `<g font-family="${FONT}"><text class="t" x="${x}" y="26" font-size="16" font-weight="600" textLength="${width(name, 16)}">${esc(name)}</text><text class="m" x="${x}" y="43" font-size="12" textLength="${width(why, 12) + 2}">${brand(why)}</text></g></svg>`
 }
-// 20px high, the shape and type of the badges READMEs already keep in a row
-function small(r, [long, , title = long], gem) {
-  const len = verdana(title), w = 74 + len + 14, [hue, sat] = gem ? hueSat(r.gc) : hueSat((LOGO[r.a] ?? LOGO.dev)[0])
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="starwire: ${esc(title)}"><title>starwire: ${esc(title)}</title>` +
-    `<rect width="${w}" height="20" rx="3" fill="hsl(${Math.round(hue)} ${sat < 0.1 ? 4 : 48}% 27%)"/><path d="M0 3a3 3 0 0 1 3-3h71v20H3a3 3 0 0 1-3-3z" fill="#21262d"/>${gem ? stone(r, 12, 10, 7.5) : logo(r.a, 4, 3, 14)}` +
-    `<g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" fill="#fff"><text x="23" y="14" textLength="45">starwire</text><text x="81" y="14" textLength="${len}">${esc(title)}</text></g></svg>`
+// 20px high, the shape and type of the badges READMEs already keep in a row: starwire, the subarea, then its rank on a brighter end
+function small(r, { name, tag, label }, gem) {
+  const [hue, sat] = gem ? hueSat(r.gc) : hueSat((LOGO[r.a] ?? LOGO.dev)[0]), fill = (l) => `hsl(${Math.round(hue)} ${sat < 0.1 ? 4 : 48}% ${l}%)`
+  const len = verdana(name), end = tag ? Math.round(verdana(tag) * 1.08) : 0, mid = 74 + len + 14, w = mid + (tag ? end + 14 : 0)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="starwire: ${esc(label)}"><title>starwire: ${esc(label)}</title>` +
+    `<rect width="${w}" height="20" rx="3" fill="${fill(tag ? 36 : 24)}"/>${tag ? `<path d="M74 0h${mid - 74}v20H74z" fill="${fill(20)}"/>` : ""}<path d="M0 3a3 3 0 0 1 3-3h71v20H3a3 3 0 0 1-3-3z" fill="#21262d"/>${gem ? stone(r, 12, 10, 7.5) : logo(r.a, 4, 3, 14)}` +
+    `<g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" fill="#fff"><text x="23" y="14" textLength="45">starwire</text><text x="81" y="14" textLength="${len}">${esc(name)}</text>${tag ? `<text x="${mid + 7}" y="14" font-weight="700" textLength="${end}">${esc(tag)}</text>` : ""}</g></svg>`
 }
 // kind: badge, badge-large, gem or gem-large. null when the repo hasn't earned a gem
 export function badgeSVG(kind, r, repos, subName) {
@@ -155,26 +185,28 @@ if (typeof process !== "undefined" && import.meta.url === `file://${process.argv
   const big = Array.from({ length: 12 }, (_, i) => ({ r: `o/big${i}`, a: "data", sa: "db", s: 13000 - i * 1000, h: 0, sp: 1500 }))
   const little = Array.from({ length: 12 }, (_, i) => ({ r: `o/small${i}`, a: "data", sa: "db", s: 120 - i * 10, h: 0, sp: 5 }))
   const tiny = { r: "o/t", a: "data", sa: "tiny", s: 9, h: 0, sp: 0 }, all = [...big, ...little, tiny]
-  const t = (r, list = all) => badgeText(r, list, sub).join(" | "), swap = (r) => all.map((x) => (x.r === r.r ? r : x))
-  assert.equal(t(big[0]), "#1 in Databases | By stars, on starwire")
-  assert.equal(t(big[9]), "#10 in Databases | By stars, on starwire")
+  const t = (r, list = all) => { const x = badgeText(r, list, sub); return `${x.label} | ${x.why}` }, swap = (r) => all.map((x) => (x.r === r.r ? r : x))
+  assert.equal(t(big[0]), "#1 in Databases | By stars on starwire")
+  assert.equal(t(big[9]), "#10 in Databases | By stars on starwire")
   assert.equal(t(big[10]), "Databases | Featured on starwire") // 11th by stars and not small: still a badge
   const hot = { ...little[11], h: 3 }
-  assert.equal(t(hot, swap(hot)), "Rising #1 in Databases | This week on starwire") // the smallest repo wins rung 2
+  assert.equal(t(hot, swap(hot)), "Rising #1 in Databases | Rising this week on starwire") // the smallest repo wins rung 2
   const crowd = all.map((x, i) => ({ ...x, h: i < 10 ? 9 : x.h })), sixth = { ...big[11], h: 1 }
-  assert.equal(t(sixth, crowd.map((x) => (x.r === sixth.r ? sixth : x))), "Trending in Databases | This week on starwire")
-  assert.equal(t(little[0]), "#1 in Databases | Under 1,000 stars, on starwire | #1 under 1k in Databases")
+  assert.equal(t(sixth, crowd.map((x) => (x.r === sixth.r ? sixth : x))), "Trending in Databases | Trending this week on starwire")
+  assert.equal(t(little[0]), "#1 under 1k in Databases | Under 1,000 stars on starwire")
   assert.equal(t(little[10]), "Databases | Featured on starwire")
   assert.equal(t(tiny), "R&D <x> | Featured on starwire") // a subarea of one gets no rank
-  assert.equal(badgeText({ r: "o/x", a: "no", sa: "pe", s: 1, h: 0 }, all, sub)[1], "Featured on starwire")
+  assert.equal(t({ r: "o/x", a: "no", sa: "pe", s: 1, h: 0 }), "Open source pick | Featured on starwire")
   // a gem keeps its badge after it grows or stops trending; a repo that was already big when picked never had one
   assert.deepEqual([{ h: 2, s: 300, sp: 90 }, { h: 0, s: 9000, sp: 90 }, { h: 5, s: 9000, sp: 4000 }, { h: 0, s: 9000 }].map(wasGem), [true, true, false, false])
   assert.equal(badgeSVG("gem", big[0], all, sub), null)
+  for (const x of all) assert.match(badgeSVG("badge-large", x, all, sub), /^<svg[^>]* width="\d+"/) // whole pixels, or the edges blur
+  for (let n = 1; n <= TOP; n++) assert.ok(rankMark(n, 0, 0)[0].split("<path").length === String(n).length + 2 && !/NaN|undefined/.test(rankMark(n, 0, 0)[0]))
   for (const kind of ["badge", "badge-large", "gem", "gem-large"]) for (const a of Object.keys(LOGO)) {
     const x = badgeSVG(kind, { ...tiny, a: kind[0] === "g" ? "data" : a, r: `o/${a}` }, all, sub)
     assert.ok(x.startsWith("<svg") && !/NaN|undefined/.test(x), `${kind} ${a}`)
   }
-  assert.ok(badgeSVG("badge", little[0], all, sub).includes("#1 under 1k in Databases")) // one line, so it carries the "under 1k"
+  assert.ok(badgeSVG("badge", little[0], all, sub).includes(">#1 under 1k<")) // no second line, so the rank carries the "under 1k"
   assert.ok(badgeSVG("badge", tiny, all, sub).includes("R&amp;D &lt;x&gt;"))
   assert.equal(badgeSVG("gem-large", tiny, all, sub), badgeSVG("gem-large", tiny, all, sub)) // same repo, same stone
   console.log("badge rules ok")

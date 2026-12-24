@@ -331,7 +331,7 @@ function badgePicker() {
   const kinds = [...(isGem(r) ? ["gem-large", "gem"] : []), "badge-large", "badge"]
   return `<div popover id="badges" class="badges" role="dialog" aria-labelledby="badges-h"><div class="badges-head"><h3 id="badges-h">Badges for your README</h3><button type="button" popovertarget="badges" popovertargetaction="hide" aria-label="Close">&times;</button></div>
     <p>Pick one to copy its Markdown. ${isGem(r) ? "The hidden gem badge is yours to keep. The category badge updates as the list does." : "Its words update as the list does."}</p>
-    <ul>${kinds.map((k) => `<li><button type="button" data-badge="${k}"><img src="data:image/svg+xml,${encodeURIComponent(badgeSVG(k, r, repos, SUB))}" alt="${k.startsWith("gem") ? "Hidden gem" : esc(badgeText(r, repos, SUB)[0])}, ${k.endsWith("large") ? "large" : "small"}"><span>Copy</span></button></li>`).join("")}</ul></div>`
+    <ul>${kinds.map((k) => `<li><button type="button" data-badge="${k}"><img src="data:image/svg+xml,${encodeURIComponent(badgeSVG(k, r, repos, SUB))}" alt="${k.startsWith("gem") ? "Hidden gem" : esc(badgeText(r, repos, SUB).label)}, ${k.endsWith("large") ? "large" : "small"}"><span>Copy</span></button></li>`).join("")}</ul></div>`
 }
 
 export async function copyClone(b) {
