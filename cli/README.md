@@ -1,23 +1,49 @@
 # starwire
 
-Find open source worth a look, from your terminal: what's trending, hidden gems, and alternatives to the apps you pay
-for.
+Discover open source from your terminal: what's trending this week, hidden gems most people haven't seen yet, and the
+latest finds.
 
 ```
-$ npx starwire alt notion -n 3
+$ npx starwire -n 3
 
-Open source alternatives to Notion 3 of 13
+Trending this week 3 of 1,535
+
+  1  anthropics/rattle  ★ 32.5k  +32.5k this week  Rust
+     Research Rust-like dependently typed language for verified, fast programs
+  2  jonathanmuller/NoModem  ★ 11.1k  +11.1k this week  C
+     Software-defined LTE on an ESP32-S3 with a SoftSIM and no modem chip
+  3  walidboulanouar/freefall  ★ 41.8k  +18.5k this week  Python
+     Voice and screen computer-use agent for macOS that works with any model
+```
+
+Hidden gems are trending repos that still have under 1,000 stars:
+
+```
+$ npx starwire gems --form desktop-app -n 2
+
+Hidden gems 2 of 37
+
+  1  RyanZhangNTU/codex-pacer  ★ 778  +478 this week  Swift
+     macOS companion that tracks progress of Codex and Claude Code tasks
+  2  tu95/Skypro  ★ 454  +370 this week  Swift
+     macOS tool that hides computer-use input from the apps being clicked
+```
+
+It also finds open source alternatives to the apps you pay for:
+
+```
+$ npx starwire alt notion -n 2
+
+Open source alternatives to Notion 2 of 13
 
   1  toeverything/AFFiNE  ★ 83.3k  +223 this week  TypeScript
      Open-source workspace for docs, whiteboards and planning with CRDT sync
   2  AppFlowy-IO/AppFlowy  ★ 80.8k  +251 this week  Dart
      Open source workspace for notes, wikis, and projects, with local data control
-  3  siyuan-note/siyuan  ★ 47.8k  +80 this week  TypeScript
-     Local-first markdown note app with AI agent access and self-hosted sync
 ```
 
-It searches the list behind [starwire.foo](https://starwire.foo): over 5,700 repos, each with a one-line summary, and
-alternatives to about 700 products. The list is refreshed once a day.
+The list is the one behind [starwire.foo](https://starwire.foo): over 5,700 repos, each with a one-line summary,
+refreshed once a day. It has alternatives to about 700 products.
 
 ## Get it
 
@@ -77,7 +103,7 @@ Color is used only in a terminal, and not when `NO_COLOR` is set.
 `--json` prints JSON with [every field](https://github.com/boffti/starwire/blob/main/data/README.md):
 
 ```bash
-starwire alt slack --json | jq -r '.[].url'
+starwire gems --json | jq -r '.[].url'
 ```
 
 | Exit code | Meaning |

@@ -1,7 +1,7 @@
 {
   "name": "starwire",
   "version": "0.1.0",
-  "description": "Find open source worth a look from your terminal: trending repos, hidden gems and alternatives to paid apps",
+  "description": "Discover open source from your terminal: trending repos, hidden gems and alternatives to paid apps",
   "type": "module",
   "bin": { "starwire": "starwire.js" },
   "files": ["starwire.js", "search.js"],
