@@ -1,0 +1,19 @@
+{
+  "name": "starwire",
+  "version": "0.1.0",
+  "description": "Find open source worth a look from your terminal: trending repos, hidden gems and alternatives to paid apps",
+  "type": "module",
+  "bin": { "starwire": "starwire.js" },
+  "files": ["starwire.js", "search.js"],
+  "scripts": {
+    "test": "node --test",
+    "prepack": "cp ../docs/js/search.js ../LICENSE .",
+    "postpack": "rm -f search.js LICENSE"
+  },
+  "engines": { "node": ">=22" },
+  "keywords": ["github", "trending", "open-source", "alternatives", "discovery", "cli"],
+  "homepage": "https://starwire.foo",
+  "repository": { "type": "git", "url": "git+https://github.com/boffti/starwire.git", "directory": "cli" },
+  "bugs": "https://github.com/boffti/starwire/issues",
+  "license": "CC0-1.0"
+}
