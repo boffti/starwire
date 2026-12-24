@@ -74,7 +74,7 @@ const LOGO = {
 }
 // the logo in a square of the given size at x, y
 function logo(area, x, y, size) {
-  const [color, ...parts] = LOGO[area] ?? LOGO.dev, [hue, sat] = hueSat(color), k = size / 48, S = Math.round(Math.min(sat, 0.8) * 100)
+  const [color, ...parts] = LOGO[area] ?? LOGO.dev, [hue, sat] = hueSat(color), k = size / 48, S = Math.round(Math.min(sat, 0.8) * 75)
   const tone = (l) => `hsl(${Math.round(hue - (l - 50) * 0.3 + 360) % 360} ${S}% ${Math.round(l)}%)`, fill = (ps, f) => `<path d="${poly(ps, x, y, k)}" fill="${f}"/>`
   return parts.map(([kind, ...ps]) => {
     if (kind === "line") return `<path d="${ps.map((l) => poly(l, x, y, k).slice(0, -1)).join("")}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${n1(k * 2.6)}" stroke-linejoin="round" stroke-linecap="round"/>`
@@ -142,34 +142,31 @@ const GLYPH = {
 function rankMark(rank, x, y) {
   if (!rank) return ["", 0]
   const draw = (g, at, top, k, w, dim = "") => `<path d="${GLYPH[g].map((l) => l.reduce((d, v, i) => d + (i % 2 ? ` ${n1(top + v * k)}` : `${i ? "L" : "M"}${n1(at + v * k)}`), "")).join("")}" stroke-width="${w}"${dim}/>`
-  if (rank === "up") return [`<g class="n" fill="none">${draw("up", x, y + 1, 1.5, 4)}</g>`, 24]
-  const digits = [...String(rank)], out = [draw("#", x, y + 1, 0.95, 1.9, ' stroke-opacity=".65"')]
-  let at = x + 12.5
-  for (const g of digits) { out.push(draw(g, at, y, 1.62, 4.6)); at += (g === "1" ? 12.5 : 18) }
+  if (rank === "up") return [`<g class="n" fill="none">${draw("up", x, y + 1, 1.25, 2.6)}</g>`, 20]
+  const digits = [...String(rank)], out = [draw("#", x, y + 1, 0.8, 1.4, ' stroke-opacity=".6"')]
+  let at = x + 10.5
+  for (const g of digits) { out.push(draw(g, at, y, 1.25, 2.8)); at += (g === "1" ? 9.5 : 14) }
   return [`<g class="n" fill="none">${out.join("")}</g>`, Math.ceil(at - x) - 1]
 }
-// "starwire" stands out from the rest of its line
-const brand = (why) => esc(why).replace(/starwire$/, '<tspan class="t" font-weight="600">starwire</tspan>')
-
 // 56px high, in GitHub's own type and colours. One file does for GitHub's light and dark pages: it carries its own
 // background, so it stays readable when the reader's system and GitHub disagree. The stone has one small glint, none for people who ask for less motion
 function large(r, { name, rank, why, label }, gem) {
-  const [hue, sat] = hueSat((LOGO[r.a] ?? LOGO.dev)[0]), ink = (l) => `hsl(${Math.round(hue)} ${Math.round(Math.min(sat, 0.8) * 100)}% ${l}%)`
-  const [mark, wide] = rankMark(rank, 62, 15), x = 62 + (wide ? wide + 12 : 2), w = x + Math.max(width(name, 16), width(why, 12) + 2) + 16
+  const [hue, sat] = hueSat((LOGO[r.a] ?? LOGO.dev)[0]), ink = (l) => `hsl(${Math.round(hue)} ${Math.round(Math.min(sat, 0.8) * 55)}% ${l}%)`
+  const [mark, wide] = rankMark(rank, 61, 18), x = wide ? 61 + wide + 11 : 64, w = x + Math.max(width(name, 16), width(why, 12)) + 16
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="56" viewBox="0 0 ${w} 56" role="img" aria-label="${esc(`${label}. ${why}`)}"><title>${esc(`${label}. ${why}`)}</title>` +
-    `<style>.b{fill:#fff;stroke:#d1d9e0}.t{fill:#1f2328}.m{fill:#59636e}.n{stroke:${ink(38)}}@media(prefers-color-scheme:dark){.b{fill:#0d1117;stroke:#3d444d}.t{fill:#f0f6fc}.m{fill:#9198a1}.n{stroke:${ink(66)}}}@media(prefers-reduced-motion:no-preference){.g{animation:g 8s ease-in-out infinite}}@keyframes g{0%,70%{transform:translateX(0)}85%,to{transform:translateX(120px)}}</style>` +
+    `<style>.b{fill:#fff;stroke:#d1d9e0}.t{fill:#1f2328}.m{fill:#59636e}.n{stroke:${ink(42)}}@media(prefers-color-scheme:dark){.b{fill:#0d1117;stroke:#3d444d}.t{fill:#f0f6fc}.m{fill:#9198a1}.n{stroke:${ink(68)}}}@media(prefers-reduced-motion:no-preference){.g{animation:g 8s ease-in-out infinite}}@keyframes g{0%,70%{transform:translateX(0)}85%,to{transform:translateX(120px)}}</style>` +
     `<rect class="b" x=".5" y=".5" width="${w - 1}" height="55" rx="6"/>${gem ? stone(r, 32, 28, 20) : logo(r.a, 10, 8, 40)}${mark}` +
     // the glint waits off to the left of the stone, held inside a small viewport of its own so no clip-path id is needed
     (gem ? `<svg x="16" y="10" width="32" height="36"><path class="g" d="M-30-6h8L-34 42h-8z" fill="#fff" fill-opacity=".4"/></svg>` : "") +
-    `<g font-family="${FONT}"><text class="t" x="${x}" y="26" font-size="16" font-weight="600" textLength="${width(name, 16)}">${esc(name)}</text><text class="m" x="${x}" y="43" font-size="12" textLength="${width(why, 12) + 2}">${brand(why)}</text></g></svg>`
+    `<g font-family="${FONT}"><text class="t" x="${x}" y="26" font-size="16" font-weight="600" textLength="${width(name, 16)}">${esc(name)}</text><text class="m" x="${x}" y="43" font-size="12" textLength="${width(why, 12)}">${esc(why)}</text></g></svg>`
 }
-// 20px high, the shape and type of the badges READMEs already keep in a row: starwire, the subarea, then its rank on a brighter end
+// 20px high, the shape and type of the badges READMEs already keep in a row: starwire, the subarea, then its rank on a slightly lighter end
 function small(r, { name, tag, label }, gem) {
-  const [hue, sat] = gem ? hueSat(r.gc) : hueSat((LOGO[r.a] ?? LOGO.dev)[0]), fill = (l) => `hsl(${Math.round(hue)} ${sat < 0.1 ? 4 : 48}% ${l}%)`
-  const len = verdana(name), end = tag ? Math.round(verdana(tag) * 1.08) : 0, mid = 74 + len + 14, w = mid + (tag ? end + 14 : 0)
+  const [hue, sat] = gem ? hueSat(r.gc) : hueSat((LOGO[r.a] ?? LOGO.dev)[0]), fill = (l) => `hsl(${Math.round(hue)} ${sat < 0.1 ? 4 : 34}% ${l}%)`
+  const len = verdana(name), end = tag ? verdana(tag) : 0, mid = 74 + len + 14, w = mid + (tag ? end + 14 : 0)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="starwire: ${esc(label)}"><title>starwire: ${esc(label)}</title>` +
-    `<rect width="${w}" height="20" rx="3" fill="${fill(tag ? 36 : 24)}"/>${tag ? `<path d="M74 0h${mid - 74}v20H74z" fill="${fill(20)}"/>` : ""}<path d="M0 3a3 3 0 0 1 3-3h71v20H3a3 3 0 0 1-3-3z" fill="#21262d"/>${gem ? stone(r, 12, 10, 7.5) : logo(r.a, 4, 3, 14)}` +
-    `<g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" fill="#fff"><text x="23" y="14" textLength="45">starwire</text><text x="81" y="14" textLength="${len}">${esc(name)}</text>${tag ? `<text x="${mid + 7}" y="14" font-weight="700" textLength="${end}">${esc(tag)}</text>` : ""}</g></svg>`
+    `<rect width="${w}" height="20" rx="3" fill="${fill(tag ? 29 : 24)}"/>${tag ? `<path d="M74 0h${mid - 74}v20H74z" fill="${fill(23)}"/>` : ""}<path d="M0 3a3 3 0 0 1 3-3h71v20H3a3 3 0 0 1-3-3z" fill="#21262d"/>${gem ? stone(r, 12, 10, 7.5) : logo(r.a, 4, 3, 14)}` +
+    `<g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" fill="#fff"><text x="23" y="14" textLength="45">starwire</text><text x="81" y="14" textLength="${len}">${esc(name)}</text>${tag ? `<text x="${mid + 7}" y="14" textLength="${end}">${esc(tag)}</text>` : ""}</g></svg>`
 }
 // kind: badge, badge-large, gem or gem-large. null when the repo hasn't earned a gem
 export function badgeSVG(kind, r, repos, subName) {
