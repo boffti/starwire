@@ -663,8 +663,16 @@ async function showPage() {
     document.title = `Open source alternatives to ${state.alt} | starwire`
     return count(`alt/${state.alt.toLowerCase()}`, "Alternatives page")
   }
-  const r = byName.get(state.page.toLowerCase())
-  if (!r) { el.innerHTML = missingPage(state.page); document.title = TITLE; return }
+  let r = byName.get(state.page.toLowerCase())
+  if (!r) { // badges and links made before a rename still lead to the repo
+    const { was, archived } = state.page ? await fetch("data/badges.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({})) : {}
+    if (shownPage !== key) return
+    const now = was?.[state.page.toLowerCase()] ?? state.page
+    r = byName.get(now.toLowerCase())
+    if (!r) { el.innerHTML = missingPage(now, archived?.[now]); document.title = TITLE; return }
+    state.page = shownPage = r.r
+    syncURL()
+  }
   if (r.alt?.length) fits ??= fetch("data/fit.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({}))
   loadMentions()
   briefs ??= fetch("data/briefs.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({})).then((b) => (briefData = b)) // a missing file means no brief

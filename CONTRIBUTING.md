@@ -10,13 +10,16 @@ Submissions are checked on the next update, usually within two days. The issue g
 
 ## Show that your repo is listed
 
-If your repo is on starwire, its page there has a **Copy badge** button under "Get started". It copies this Markdown, with your repo filled in, for your README:
+If your repo is on starwire, its page there has a **Get a badge** button under "Get started". Pick a badge and it copies the Markdown for your README, like this:
 
 ```markdown
-[![starwire](https://r.starwire.foo/owner/repo/badge.svg)](https://starwire.foo/?page=owner/repo&ref=badge)
+[![Featured on starwire](https://r.starwire.foo/owner/repo/badge-large.svg)](https://starwire.foo/?page=owner/repo&ref=badge)
 ```
 
-The badge updates itself and shows the best true thing about the repo that day: its rank in its subarea ("#3 in Databases"), "Rising #2 in Databases", "Hidden gem", a strong week ("+38% this week"), its rank among small repos ("#4 under 1k in Databases") or, for everyone else, how early it was found ("Spotted at 47 ★"). The rules are in `share/src/badge.js`.
+- **Category badge** (`badge-large.svg`, or `badge.svg` to match a row of small badges). Each area has its own symbol and colour. Next to it is your category and, when you have one, your rank: top ten by stars, top five rising this month, or top ten under 1,000 stars. It updates itself: if the rank goes, the category stays.
+- **Hidden gem badge** (`gem-large.svg` or `gem.svg`), for repos that have been on the Hidden gems list. Your repo's name picks the cut of the stone and its language picks the colour. It never changes and it's yours to keep.
+
+Both keep working if you rename or move your repo. The rules are in `docs/js/badge.js`.
 
 ## Suggest a collection
 
