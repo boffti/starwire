@@ -180,10 +180,28 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .list .topics { display: none; }
 .list .meta { margin: 0; flex: none; justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; } /* sized by its content, so a long gain label pushes the description instead of covering it */
 
-/* the home page's opening question, with its answer beside it (drawAsk in app.js) */
+/* the top of the home page: hidden gems, then the top of Trending (drawFind in app.js) */
+.find { margin: 8px 0 40px; }
+.find[hidden] { display: none; }
+.find h2 { margin: 0; font-size: clamp(27px, 3vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.find-sub { margin: 8px 0 0; font-size: 16px; color: var(--muted); }
+.find-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 24px 0 10px; }
+.find-head h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+.find-head a { padding: 4px 0; color: var(--accent); font-size: 13.5px; text-decoration: none; } .find-head a:hover { text-decoration: underline; }
+.gem-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.gem-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 10px 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); text-decoration: none; }
+.gem-card:hover { border-color: color-mix(in srgb, var(--gem) 60%, var(--line)); }
+.gem-card img { border-radius: 9px; background: var(--raise); }
+.gem-card .who { align-self: center; min-width: 0; } .gem-card :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gem-card .who b { font-size: 15px; font-weight: 600; } .gem-card .who small { font-size: 12.5px; color: var(--muted); }
+.gem-card p { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.45; }
+.gem-meta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; } .gem-meta .su b { font-weight: 500; }
+@media (max-width: 1280px) { .gem-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .find { margin: 4px 0 32px; } .gem-row { grid-template-columns: 1fr; gap: 10px; } .gem-card { padding: 14px; } }
+/* the home page's question, second, with its answer beside it (drawAsk in app.js) */
 .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px 40px; margin: 8px 0 28px; }
 .ask[hidden] { display: none; }
-.ask h2 { margin: 0 0 18px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.ask h2 { margin: 0 0 18px; font-size: clamp(22px, 2vw, 28px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
 .ask label { display: block; margin-bottom: 8px; font-size: 15px; }
 .ask-box { display: flex; gap: 8px; }
 .ask-box input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--muted); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
@@ -215,7 +233,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 @media (max-width: 1080px) { .ask { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .ask { gap: 18px; margin: 4px 0 24px; }
-  .ask h2 { font-size: 27px; margin-bottom: 14px; }
+  .ask h2 { margin-bottom: 14px; }
   .ask-chips button { min-height: 36px; }
   .ask-a { padding: 14px; }
   .ask-a .ask-fit .fit-dots { display: none; } /* the share says it here; the marks are on the product's page */

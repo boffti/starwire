@@ -277,6 +277,7 @@ function row(r, i) {
 const DATE = new Date(now).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })
 // above the list: its first repo on the plain views, named for the order in use; the area's top three of the week inside an area
 const LEAD_TITLE = { worth: `Most worth a look on ${DATE}`, today: `Biggest mover on ${DATE}`, trending: "Trending hardest this week", picked: "Picked by the most sources", stars: "Most stars on starwire", new: "Newest pick", active: "Most recently updated", saved: "Your latest save" }
+const tile = (r, i) => { const [o, n] = r.r.split("/"); return `<a class="mv-tile" href="?page=${esc(r.r)}"><span class="n">${i + 1}</span><img src="${esc(avatar(o, 56))}" alt="" width="28" height="28" loading="lazy"><span class="who"><b>${esc(n)}</b><small>${esc(r.l)}</small></span>${spark(r.hs ?? [], 96, 28)}<span class="g"><b>+${num(r.w)}</b><small>${/ a week$/.test(gain(r)) ? "this week" : esc(gain(r).replace(/^~?\+\S+ /, ""))}</small></span></a>` }
 function lead(list) {
   const el = $("#lead")
   if (state.q || state.form || state.plat || state.with || state.tag || state.lic || state.setup || state.lang || ["saved", "shared"].includes(state.f)) return (el.hidden = true)
@@ -284,7 +285,7 @@ function lead(list) {
     const top = list.filter((r) => r.w > 0).sort((a, b) => b.w - a.w).slice(0, 3)
     if (top.length < 3) return (el.hidden = true)
     el.className = "lead movers"
-    el.innerHTML = `<h2>Rising fastest in ${esc(state.sa ? SUB.get(`${state.a}/${state.sa}`) : AREA.get(state.a).name)} this week</h2><div class="mv-row">${top.map((r, i) => { const [o, n] = r.r.split("/"); return `<a class="mv-tile" href="?page=${esc(r.r)}"><span class="n">${i + 1}</span><img src="${esc(avatar(o, 56))}" alt="" width="28" height="28" loading="lazy"><span class="who"><b>${esc(n)}</b><small>${esc(r.l)}</small></span>${spark(r.hs ?? [], 96, 28)}<span class="g"><b>+${num(r.w)}</b><small>${/ a week$/.test(gain(r)) ? "this week" : esc(gain(r).replace(/^~?\+\S+ /, ""))}</small></span></a>` }).join("")}</div>`
+    el.innerHTML = `<h2>Rising fastest in ${esc(state.sa ? SUB.get(`${state.a}/${state.sa}`) : AREA.get(state.a).name)} this week</h2><div class="mv-row">${top.map(tile).join("")}</div>`
     return (el.hidden = false)
   }
   const r = list[0] // the list is already in the chosen order, so the hero is always its first row
@@ -396,11 +397,28 @@ $("#results").before(railWrap)
 // the pre-drawn landing pages are written by the build and can be a version behind index.html: make the chips' holder if the page lacks it
 if (!$("#applied")) $("#filters-btn").insertAdjacentHTML("afterend", '<span class="applied" id="applied" aria-label="Filters applied"></span>')
 const railFits = () => railWrap.clientWidth >= RAIL_MIN
-// The top of the home page asks what you want to replace and answers it there, from the same scores as the alternatives
+// Second on the home page: it asks what you want to replace and answers it there, from the same scores as the alternatives
 // pages. Made here, not in index.html, so a pre-drawn or cached page gets it too.
-const askEl = document.createElement("section")
-askEl.className = "ask"; askEl.hidden = true; askEl.setAttribute("aria-labelledby", "ask-h")
-document.querySelector(".page-head").before(askEl)
+const homeEl = document.createElement("div"), findEl = document.createElement("section"), askEl = document.createElement("section")
+homeEl.hidden = true
+findEl.className = "find"; findEl.setAttribute("aria-labelledby", "find-h")
+askEl.className = "ask"; askEl.setAttribute("aria-labelledby", "ask-h")
+homeEl.append(findEl, askEl)
+document.querySelector(".page-head").before(homeEl)
+// First on the home page: repos to discover. Four hidden gems, in turn from the day's hottest twelve so the set changes
+// daily, then the top three of Trending.
+let found = ""
+function drawFind() {
+  const hot = repos.filter((r) => r.h > 0 && visible(r)).sort((a, b) => b.h - a.h), gems = hot.filter((r) => r.s < GEM_STARS), pool = gems.slice(0, 12)
+  const n = (Math.floor(Date.parse(TODAY) / 864e5) * 4) % (pool.length || 1), picks = [...pool.slice(n), ...pool.slice(0, n)].slice(0, 4)
+  const gem = (r) => { const [owner, name] = r.r.split("/"), su = setupOf(r.fo, r.ho)
+    return `<a class="gem-card" href="?page=${encodeURIComponent(r.r)}" data-door="find"><img src="${esc(avatar(owner, 80))}" alt="" width="40" height="40"><span class="who"><b>${esc(name)}</b><small>${esc(owner)}</small></span><p>${esc(r.l ?? "")}</p><span class="gem-meta"><span class="stars" title="${r.s.toLocaleString("en-US")} stars">${STAR}${num(r.s)}</span>${su ? setupMark(su) : ""}</span></a>` }
+  const html = !picks.length ? "" : `<h2 id="find-h">Cool GitHub repos you haven't heard of yet</h2><p class="find-sub">Some of them blow up later. See them here first.</p>
+    <div class="find-head"><h3>Did you know these yet?</h3><a href="?f=gems" data-door="find">All ${gems.length} hidden gems</a></div><div class="gem-row">${picks.map(gem).join("")}</div>
+    <div class="find-head"><h3>What everyone's starring right now</h3><a href="?f=trending" data-door="find">All trending</a></div><div class="mv-row">${hot.slice(0, 3).map(tile).join("")}</div>`
+  if (html !== found) findEl.innerHTML = found = html
+  findEl.hidden = !html
+}
 const ASK_STACKS = [["freelancers", "Freelancers"], ["small-business", "Small businesses"], ["designers", "Designers"], ["households", "Households"], ["privacy-minded", "Privacy-minded"]].filter(([id]) => COL.has(id))
 let asked = ""
 async function answer(name) {
@@ -429,9 +447,9 @@ askEl.addEventListener("input", (e) => { const g = productIn(e.target.value); if
 askEl.addEventListener("submit", (e) => { e.preventDefault()
   const q = askEl.querySelector("input").value.trim(), g = productIn(q)
   if (q) navigate(g ? `?alt=${encodeURIComponent(g.name)}` : `?q=${encodeURIComponent(q)}`) })
-askEl.addEventListener("click", (e) => {
+homeEl.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ask]"); if (b) return void answer(b.dataset.ask)
-  const a = inApp(e); if (a) { e.preventDefault(); count("door/ask", "Doorway"); navigate(a.getAttribute("href")) }
+  const a = inApp(e); if (a) { e.preventDefault(); count(`door/${findEl.contains(a) ? "find" : "ask"}`, "Doorway"); navigate(a.getAttribute("href")) }
 })
 
 // Where the day's repos are being talked about: each repo's most upvoted recent post, second in the bar. Four show at
@@ -553,6 +571,7 @@ function render() {
   rail(false) // the list below turns it back on when this is the plain home list on a wide window
   $("#repo-page").hidden = !onPage
   for (const el of document.querySelectorAll(".page > :not(#repo-page)")) el.hidden = onPage
+  homeEl.hidden = true // shown again below, on the plain home list only
   document.querySelectorAll("[data-alt]").forEach((n) => n.setAttribute("aria-current", String(!!state.alt)))
   if (onPage) { if (state.alt) document.querySelectorAll("[data-f]").forEach((n) => n.setAttribute("aria-current", "false")); return showPage(), syncURL() }
   if (shownPage) { shownPage = ""; document.title = TITLE }
@@ -585,10 +604,12 @@ function render() {
   // the bar sits beside every list and stays through filters and searches, so the page doesn't jump when one is applied. Not Saved or a shared list
   const barOk = prefs.doors && !col && ["", "trending", "gems", "new", "multi"].includes(state.f)
   const railOn = rail(barOk && railFits()) // before the columns are counted: the bar narrows the list
-  railEl.classList.toggle("no-gem", state.f === "gems") // the gem card would repeat the list beside it
+  railEl.classList.toggle("no-gem", home || state.f === "gems") // the gem card would repeat the gems beside it
   if (home && !askEl.firstChild) drawAsk()
-  askEl.hidden = !home || !askEl.firstChild
-  railEl.classList.toggle("no-alt", !askEl.hidden) // the question above already offers the alternatives
+  if (home) drawFind()
+  askEl.hidden = !askEl.firstChild
+  homeEl.hidden = !home
+  railEl.classList.toggle("no-alt", home && !askEl.hidden) // the question above already offers the alternatives
   const cols = getComputedStyle(el).gridTemplateColumns.split(" ").length
   const page = list.slice(0, state.shown).map(layout === "wire" ? row : card)
   if (heroed) page.shift()
@@ -596,7 +617,7 @@ function render() {
   // doorways on the plain home list only: in the bar when it is showing, else between the rows, last one first so each lands on a whole row
   if (home && !railOn && prefs.doors) { const at = layout === "cards" ? DOOR_ROWS.map((r) => r * cols) : DOOR_ITEMS
     if (!talkLoading) loadTalk().then((h) => { if (h && !state.page) render() }) // the posts arrive after the first draw; draw once more with their card
-    const d = doors().filter((x) => askEl.hidden || !x.includes('aria-label="Open source alternatives"')); if (talkHtml) d.unshift(talkHtml)
+    const d = doors().filter((x) => !/aria-label="(A hidden gem|Open source alternatives)"/.test(x)); if (talkHtml) d.unshift(talkHtml)
     d.map((d, i) => [at[i], d]).reverse().forEach(([i, d]) => { if (page.length > i) page.splice(i, 0, d) }) }
   const empty = state.f === "saved" && !saved.length
     ? `<div class="empty">Nothing saved yet. Use the bookmark on any repo to keep it here.<br>Saves stay in this browser.</div>`
@@ -711,6 +732,8 @@ function navigate(href) {
 }
 function fromURL() {
   const p = new URLSearchParams(location.search)
+  // Trending and Hidden gems bring their own order, and leaving them (or going Back) drops it, as the sidebar does
+  state.sort = p.get("sort") ?? (viewSort(p.get("f")) || (["trending", "saved"].includes(state.sort) ? prefs.sort : state.sort))
   set(Object.fromEntries(["f", "a", "sa", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang", "page", "alt"].map((k) => [k, p.get(k) ?? ""])), true)
   scrollTo({ top: 0 })
 }
