@@ -198,6 +198,31 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .gem-meta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; } .gem-meta .su b { font-weight: 500; }
 @media (max-width: 1280px) { .gem-row { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .find { margin: 4px 0 32px; } .gem-row { grid-template-columns: 1fr; gap: 10px; } .gem-card { padding: 14px; } }
+/* For you: the form that asks what a reader is into, and the picks it makes (drawFind in app.js) */
+.link { padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; } .link:hover { text-decoration: underline; }
+.you-set { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.you-set h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+.you-set > p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.you-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; font-size: 14px; }
+.you-row { display: flex; gap: 8px; }
+.you-row input { width: 220px; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--muted); border-radius: 8px; background: var(--ink); color: var(--text); font: inherit; }
+.you-row input::placeholder { color: var(--muted); }
+.you-end { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 14px; }
+.you-by { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.you-note { margin: 10px 0 0; font-size: 14px; } .you-note:empty { display: none; }
+.you-card { position: relative; display: grid; }
+.you-card .who { padding-right: 24px; }
+.you-why { grid-column: 1 / -1; font-size: 13px; color: var(--muted); } .gem-card .you-why b { display: inline; font-weight: 500; color: var(--text); }
+.nope { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.nope:hover { background: var(--raise); color: var(--text); } .nope svg { width: 14px; height: 14px; }
+@media (max-width: 760px) {
+  .you-set { padding: 14px; }
+  .you-set .ask-chips { flex-wrap: nowrap; margin-right: -14px; padding: 2px 14px 2px 2px; overflow-x: auto; scrollbar-width: none; } /* one row that swipes, so the repos stay near the top */
+  .you-set .ask-chips button { flex: none; min-height: 40px; }
+  .you-form, .you-row { width: 100%; } .you-row input { flex: 1; width: auto; height: 40px; font-size: 16px; } .you-row .btn { height: 40px; }
+  .nope { width: 40px; height: 40px; top: 4px; right: 4px; }
+  .you-card:nth-child(n + 5) { display: none; } /* four on a phone; the rest are under "All matches" */
+}
 /* the home page's question, second, with its answer beside it (drawAsk in app.js) */
 .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px 40px; margin: 8px 0 28px; }
 .ask[hidden] { display: none; }

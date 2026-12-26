@@ -13,6 +13,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 import { makeIndex, fieldsFor } from "./search.js"
 import { readmeFragment, followTheme } from "./readme.js"
 import { count } from "./count.js"
+import { rankFor, spread, fetchStars, hasProfile } from "./foryou.js"
 import { avatar, knowOwners } from "./avatar.js"
 import { signs, summary } from "./vitals.js"
 import { weight } from "./signal.js"
@@ -69,6 +70,27 @@ function setSaved(list) {
   saved = [...new Set(list)]
   savedAt = new Map(saved.map((n, i) => [n, i]))
   try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)) } catch {}
+}
+
+// ---- For you: the areas you picked and the GitHub stars you brought, in this browser only. foryou.js does the matching;
+// the username goes from this browser to GitHub and nowhere else, and is never counted ----
+const YOU_KEY = "starwire-you"
+const NO_YOU = { v: 1, areas: [], user: "", stars: [], hidden: [] }
+function readYou() {
+  try {
+    const y = JSON.parse(localStorage.getItem(YOU_KEY) ?? "{}") ?? {}, names = (x) => (Array.isArray(x) ? x.filter((n) => typeof n === "string") : [])
+    return { v: 1, areas: names(y.areas).filter((a) => AREA.has(a)), user: typeof y.user === "string" ? y.user : "", hidden: names(y.hidden),
+      stars: Array.isArray(y.stars) ? y.stars.filter((x) => Array.isArray(x) && NAME.test(x[0]) && Array.isArray(x[2])) : [] }
+  } catch { return { ...NO_YOU } }
+}
+let you = readYou(), youList = null, youRank = null // the ranked list, worked out when first needed and again after a change
+const YOU_MAX = 200 // past this the match is too thin to call it "for you"
+const youAll = () => (youList ??= rankFor(you, repos.filter(visible), worth)), forYou = () => youAll().slice(0, YOU_MAX)
+const youAt = () => (youRank ??= new Map(forYou().map((x, i) => [x.r.r, i])))
+const youStale = () => { youList = youRank = null }
+function setYou(patch) {
+  you = { ...you, ...patch }; youStale()
+  try { localStorage.setItem(YOU_KEY, JSON.stringify(you)) } catch {}
 }
 
 // ---- settings: per-browser preferences in localStorage. They pick the defaults; a link's own parameters still win,
@@ -128,9 +150,10 @@ const isNew = (r) => (now - Date.parse(r.f)) / 864e5 <= 7 && !!r.ca && (now - Da
 // Hidden gems: trending repos still under 1,000 stars, the same cut the weekly email uses for its hidden gem
 const GEM_STARS = 1000
 // views that come with their own order: Trending and Hidden gems by heat, Saved by when you saved it
-function viewSort(f) { return f === "gems" ? "trending" : f === "trending" || f === "saved" ? f : "" }
+function viewSort(f) { return f === "gems" ? "trending" : ["trending", "saved", "you"].includes(f) ? f : "" }
 const VIEWS = [
   { f: "", label: "All repos", test: () => true },
+  { f: "you", label: "For you", test: (r) => youAt().has(r.r), get hidden() { return !hasProfile(you) } }, // no profile, no row
   { f: "trending", label: "Trending", test: (r) => r.h > 0 },
   { f: "gems", label: "Hidden gems", test: (r) => r.h > 0 && r.s < GEM_STARS },
   { f: "new", label: "New this week", test: isNew },
@@ -176,6 +199,7 @@ const item = (attr, key, label, count) =>
   `<button type="button" class="cat" data-${attr}="${esc(key)}" aria-current="false" title="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[key] ?? I[attr] ?? I[""]}</svg><span>${esc(label)}</span><span class="n">${count.toLocaleString("en-US")}</span></button>`
 I.alt = '<path d="M4 7h13l-3-3M20 17H7l3 3"/>'
 I.col = '<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5M3 18l9 5 9-5" opacity=".55"/>'
+I.you = '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'
 I.gems = '<g class="gem"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M8 9l4 12 4-12M8 9l4-6 4 6"/></g>'
 const ALTS = altGroups(repos)
 const visible = (r) => !(prefs.hideAI && r.ai > 0) // "Hide AI repos" in settings
@@ -192,7 +216,6 @@ function renderSidebar() {
     item("a", a.id, a.name, n) + (a.id === state.a && !collapsed ? `<div class="subs">${a.subs.map(([id, name]) => [id, name, count((r) => areaPairs(r).includes(`${a.id}/${id}`))]).filter((x) => x[2]).sort((x, y) => y[2] - x[2]).map(([id, name, k]) => `<button type="button" class="cat sub" data-sa="${esc(id)}" aria-current="false"><span>${esc(name)}</span><span class="n">${k.toLocaleString("en-US")}</span></button>`).join("")}</div>` : "")).join("")
   $("#cats").innerHTML = html
 }
-renderSidebar()
 
 const langs = Object.entries(repos.reduce((a, r) => (r.g && (a[r.g] = (a[r.g] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1])
 $("#lang").innerHTML += langs.map(([l, n]) => `<option value="${esc(l)}">${esc(l)} (${n})</option>`).join("")
@@ -276,7 +299,7 @@ function row(r, i) {
 }
 const DATE = new Date(now).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })
 // above the list: its first repo on the plain views, named for the order in use; the area's top three of the week inside an area
-const LEAD_TITLE = { worth: `Most worth a look on ${DATE}`, today: `Biggest mover on ${DATE}`, trending: "Trending hardest this week", picked: "Picked by the most sources", stars: "Most stars on starwire", new: "Newest pick", active: "Most recently updated", saved: "Your latest save" }
+const LEAD_TITLE = { worth: `Most worth a look on ${DATE}`, today: `Biggest mover on ${DATE}`, trending: "Trending hardest this week", picked: "Picked by the most sources", stars: "Most stars on starwire", new: "Newest pick", active: "Most recently updated", saved: "Your latest save", you: "Your closest match" }
 const tile = (r, i) => { const [o, n] = r.r.split("/"); return `<a class="mv-tile" href="?page=${esc(r.r)}"><span class="n">${i + 1}</span><img src="${esc(avatar(o, 56))}" alt="" width="28" height="28" loading="lazy"><span class="who"><b>${esc(n)}</b><small>${esc(r.l)}</small></span>${spark(r.hs ?? [], 96, 28)}<span class="g"><b>+${num(r.w)}</b><small>${/ a week$/.test(gain(r)) ? "this week" : esc(gain(r).replace(/^~?\+\S+ /, ""))}</small></span></a>` }
 function lead(list) {
   const el = $("#lead")
@@ -406,19 +429,86 @@ askEl.className = "ask"; askEl.setAttribute("aria-labelledby", "ask-h")
 homeEl.append(findEl, askEl)
 document.querySelector(".page-head").before(homeEl)
 // First on the home page: repos to discover. Four hidden gems, in turn from the day's hottest twelve so the set changes
-// daily, then the top three of Trending.
-let found = ""
+// daily, then the top three of Trending. A reader who said what they're into gets eight picks above them, and gems that match.
+let found = "", youOpen = false, youNote = "", youBusy = false, lastHidden = ""
+const YOU_PICKS = 8
+const gemCard = (r, door = "find", why = "") => { const [owner, name] = r.r.split("/"), su = setupOf(r.fo, r.ho)
+  return `<a class="gem-card" href="?page=${encodeURIComponent(r.r)}" data-door="${door}"><img src="${esc(avatar(owner, 80))}" alt="" width="40" height="40"><span class="who"><b>${esc(name)}</b><small>${esc(owner)}</small></span><p>${esc(r.l ?? "")}</p>${why ? `<span class="you-why">${why}</span>` : ""}<span class="gem-meta"><span class="stars" title="${r.s.toLocaleString("en-US")} stars">${STAR}${num(r.s)}</span>${su ? setupMark(su) : ""}</span></a>` }
+const NOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+function youWhy(x) {
+  const m = you.stars.length ? x.like() : null
+  return m ? `Like <b>${esc(m.r.split("/")[1])}</b>, which you starred` : esc(SUB.get(areaPairs(x.r).find((p) => you.areas.includes(p.split("/")[0])) ?? areaPairs(x.r)[0]) ?? "")
+}
+// what the picks rest on, in one line, or the form that changes it
+function youSetup() {
+  const on = hasProfile(you)
+  if (on && !youOpen) {
+    const by = [...(you.areas.length ? [you.areas.length > 3 ? `${you.areas.length} areas` : you.areas.map((a) => esc(AREA.get(a).name)).join(", ")] : []), ...(you.stars.length ? [`${you.stars.length} ${you.stars.length === 1 ? "star" : "stars"} from ${esc(you.user)}`] : [])]
+    return `<p class="you-by">Based on ${by.join(" and ")}. <button type="button" class="link" data-you="open">Change</button></p>`
+  }
+  return `<div class="you-set" role="group" aria-labelledby="you-h"><h3 id="you-h">What are you into?</h3><p>Pick a few areas, and this page picks repos for you. No account, and it stays in this browser.</p>
+    <div class="ask-chips">${TX.areas.filter((a) => !(prefs.hideAI && a.id === "ai")).map((a) => `<button type="button" data-area="${a.id}" aria-pressed="${you.areas.includes(a.id)}">${esc(a.name)}</button>`).join("")}</div>
+    ${you.stars.length ? `<p class="you-user">Using ${you.stars.length} public ${you.stars.length === 1 ? "star" : "stars"} from <b>${esc(you.user)}</b> <button type="button" class="link" data-you="unstar">Remove</button></p>`
+      : `<form class="you-form"><label for="you-in">Or use what you've starred on GitHub</label><div class="you-row"><input id="you-in" type="text" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39"${youBusy ? " disabled" : ""}><button class="btn"${youBusy ? " disabled" : ""}>${youBusy ? "Reading stars" : "Use my stars"}</button></div></form>`}
+    ${on ? `<div class="you-end"><button type="button" class="btn primary" data-you="done">Done</button><button type="button" class="link" data-you="clear">Start over</button></div>` : ""}</div>`
+}
 function drawFind() {
-  const hot = repos.filter((r) => r.h > 0 && visible(r)).sort((a, b) => b.h - a.h), gems = hot.filter((r) => r.s < GEM_STARS), pool = gems.slice(0, 12)
-  const n = (Math.floor(Date.parse(TODAY) / 864e5) * 4) % (pool.length || 1), picks = [...pool.slice(n), ...pool.slice(0, n)].slice(0, 4)
-  const gem = (r) => { const [owner, name] = r.r.split("/"), su = setupOf(r.fo, r.ho)
-    return `<a class="gem-card" href="?page=${encodeURIComponent(r.r)}" data-door="find"><img src="${esc(avatar(owner, 80))}" alt="" width="40" height="40"><span class="who"><b>${esc(name)}</b><small>${esc(owner)}</small></span><p>${esc(r.l ?? "")}</p><span class="gem-meta"><span class="stars" title="${r.s.toLocaleString("en-US")} stars">${STAR}${num(r.s)}</span>${su ? setupMark(su) : ""}</span></a>` }
+  const on = hasProfile(you), gone = new Set(you.hidden), hot = repos.filter((r) => r.h > 0 && visible(r) && !gone.has(r.r)).sort((a, b) => b.h - a.h), gems = hot.filter((r) => r.s < GEM_STARS)
+  const mine = on ? spread(forYou(), YOU_PICKS) : [], shown = new Set(mine.map((x) => x.r))
+  // your gems first, in the order they match; the day's hottest fill what's left
+  const small = new Set(gems), match = on ? youAll().filter((x) => x.fit >= 0.4 && small.has(x.r) && !shown.has(x.r)).map((x) => x.r).slice(0, 4) : []
+  const pool = gems.filter((r) => !shown.has(r) && !match.includes(r)).slice(0, 12)
+  const n = (Math.floor(Date.parse(TODAY) / 864e5) * 4) % (pool.length || 1), picks = [...match, ...pool.slice(n), ...pool.slice(0, n)].slice(0, 4)
+  const youRow = !mine.length ? "" : `<div class="find-head"><h3>Picked for you</h3><a href="?f=you" data-door="you">All ${forYou().length} matches</a></div>
+    <div class="gem-row">${mine.map((x) => `<div class="you-card">${gemCard(x.r, "you", youWhy(x))}<button type="button" class="nope" data-nope="${esc(x.r.r)}" aria-label="Not for me: ${esc(x.r.r.split("/")[1])}" title="Not for me">${NOPE}</button></div>`).join("")}</div>`
   const html = !picks.length ? "" : `<h2 id="find-h">Cool GitHub repos you haven't heard of yet</h2><p class="find-sub">Some of them blow up later. See them here first.</p>
-    <div class="find-head"><h3>Did you know these yet?</h3><a href="?f=gems" data-door="find">All ${gems.length} hidden gems</a></div><div class="gem-row">${picks.map(gem).join("")}</div>
+    ${youSetup()}<p class="you-note" role="status">${youNote}</p>${youRow}
+    <div class="find-head"><h3>${match.length === 4 ? "Hidden gems that match" : "Did you know these yet?"}</h3><a href="?f=gems" data-door="find">All ${gems.length} hidden gems</a></div><div class="gem-row">${picks.map((r) => gemCard(r)).join("")}</div>
     <div class="find-head"><h3>What everyone's starring right now</h3><a href="?f=trending" data-door="find">All trending</a></div><div class="mv-row">${hot.slice(0, 3).map(tile).join("")}</div>`
-  if (html !== found) findEl.innerHTML = found = html
+  if (html !== found) {
+    const typed = $("#you-in")?.value ?? "" // drawing again would drop it
+    findEl.innerHTML = found = html
+    if ($("#you-in")) $("#you-in").value = typed
+  }
   findEl.hidden = !html
 }
+// after a change: the sidebar's count, the picks, and the list if it is the For you view
+// The keyboard stays where it was: the button that was pressed, or the nearest one left if that one is gone
+function youChanged(note = "") {
+  const at = findEl.contains(document.activeElement) ? document.activeElement : null
+  const key = at && (at.id ? `#${at.id}` : ["area", "you"].map((k) => (at.dataset[k] ? `[data-${k}="${at.dataset[k]}"]` : "")).find(Boolean))
+  youNote = note; renderSidebar(); render()
+  if (at) ((key && findEl.querySelector(key)) || findEl.querySelector("[data-you], [data-area]"))?.focus({ preventScroll: true })
+}
+findEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return
+  const d = b.dataset
+  if (d.area) {
+    const on = you.areas.includes(d.area)
+    if (!on) count(`foryou/area/${d.area}`, "For you, area picked")
+    youOpen = true
+    setYou({ areas: on ? you.areas.filter((a) => a !== d.area) : [...you.areas, d.area] }); return youChanged()
+  }
+  if (d.nope) { count("foryou/hide", "For you, not for me"); lastHidden = d.nope; setYou({ hidden: [...you.hidden, d.nope] })
+    return youChanged(`Hid ${esc(d.nope.split("/")[1])}. <button type="button" class="link" data-you="undo">Undo</button>`) }
+  if (d.you === "undo") { setYou({ hidden: you.hidden.filter((n) => n !== lastHidden) }); return youChanged() }
+  if (d.you === "open") { youOpen = true; return youChanged() }
+  if (d.you === "done") { youOpen = false; return youChanged() }
+  if (d.you === "unstar") { setYou({ user: "", stars: [] }); return youChanged() }
+  if (d.you === "clear") { setYou({ ...NO_YOU }); youOpen = false; return youChanged() }
+})
+findEl.addEventListener("submit", async (e) => {
+  e.preventDefault()
+  const user = $("#you-in").value.trim().replace(/^@|^https?:\/\/github\.com\/|\/+$/g, "")
+  if (youBusy || !user) return
+  if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(user)) return youChanged("That doesn't look like a GitHub username.")
+  youBusy = true; youChanged()
+  let note = ""
+  try { setYou({ user, stars: await fetchStars(user) }); youOpen = false; count("foryou/stars", "For you, GitHub stars used") } catch (err) { note = esc(err.message) }
+  youBusy = false; youChanged(note)
+})
+addEventListener("storage", (e) => { if (e.key === YOU_KEY) { you = readYou(); youStale(); youChanged() } }) // changed in another tab
+
 const ASK_STACKS = [["freelancers", "Freelancers"], ["small-business", "Small businesses"], ["designers", "Designers"], ["households", "Households"], ["privacy-minded", "Privacy-minded"]].filter(([id]) => COL.has(id))
 let asked = ""
 async function answer(name) {
@@ -449,7 +539,7 @@ askEl.addEventListener("submit", (e) => { e.preventDefault()
   if (q) navigate(g ? `?alt=${encodeURIComponent(g.name)}` : `?q=${encodeURIComponent(q)}`) })
 homeEl.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ask]"); if (b) return void answer(b.dataset.ask)
-  const a = inApp(e); if (a) { e.preventDefault(); count(`door/${findEl.contains(a) ? "find" : "ask"}`, "Doorway"); navigate(a.getAttribute("href")) }
+  const a = inApp(e); if (a) { e.preventDefault(); count(`door/${a.dataset.door ?? (findEl.contains(a) ? "find" : "ask")}`, "Doorway"); navigate(a.getAttribute("href")) }
 })
 
 // Where the day's repos are being talked about: each repo's most upvoted recent post, second in the bar. Four show at
@@ -500,8 +590,10 @@ new ResizeObserver(() => { const fit = railFits(); if (railFit !== null && fit !
 // The gain is scaled by the repo's size, the way Trending's heat is (gain / sqrt(stars + 100)), so 300 stars a day on a
 // 2,000-star repo outranks 600 a day on one with 300,000: a find, not a fixture.
 const worth = (r, back = 0) => { const d = day(r, back); return d == null ? null : (d / Math.sqrt(r.s + 100)) * (r.sg ??= weight(r, TODAY)) }
+renderSidebar() // here, not where it's defined: the For you count needs the score above
 const sorters = {
   worth: (a, b) => (worth(b) ?? -1) - (worth(a) ?? -1) || b.h - a.h,
+  you: (a, b) => (youAt().get(a.r) ?? YOU_MAX) - (youAt().get(b.r) ?? YOU_MAX),
   saved: (a, b) => (savedAt.get(b.r) ?? -1) - (savedAt.get(a.r) ?? -1),
   today: (a, b) => (day(b) ?? -1) - (day(a) ?? -1) || b.h - a.h,
   trending: (a, b) => b.h - a.h,
@@ -602,7 +694,7 @@ function render() {
   if (state.view === "wire" && !col) heroed = lead(list) === "spot"; else $("#lead").hidden = true // phones get the list rows, but keep the lead
   const home = !col && !state.f && !state.q && !anyFacet() && !state.lang
   // the bar sits beside every list and stays through filters and searches, so the page doesn't jump when one is applied. Not Saved or a shared list
-  const barOk = prefs.doors && !col && ["", "trending", "gems", "new", "multi"].includes(state.f)
+  const barOk = prefs.doors && !col && ["", "you", "trending", "gems", "new", "multi"].includes(state.f)
   const railOn = rail(barOk && railFits()) // before the columns are counted: the bar narrows the list
   railEl.classList.toggle("no-gem", home || state.f === "gems") // the gem card would repeat the gems beside it
   if (home && !askEl.firstChild) drawAsk()
@@ -619,7 +711,9 @@ function render() {
     if (!talkLoading) loadTalk().then((h) => { if (h && !state.page) render() }) // the posts arrive after the first draw; draw once more with their card
     const d = doors().filter((x) => !/aria-label="(A hidden gem|Open source alternatives)"/.test(x)); if (talkHtml) d.unshift(talkHtml)
     d.map((d, i) => [at[i], d]).reverse().forEach(([i, d]) => { if (page.length > i) page.splice(i, 0, d) }) }
-  const empty = state.f === "saved" && !saved.length
+  const empty = state.f === "you" && !hasProfile(you)
+    ? `<div class="empty">Nothing picked for you yet. Tell the <a href="./">home page</a> what you're into.</div>`
+    : state.f === "saved" && !saved.length
     ? `<div class="empty">Nothing saved yet. Use the bookmark on any repo to keep it here.<br>Saves stay in this browser.</div>`
     : `<div class="empty">No repos match that yet. Try fewer words or another filter.<br><button type="button" id="reset">Clear filters</button></div>`
   el.innerHTML = page.length ? page.join("") : empty
@@ -733,7 +827,7 @@ function navigate(href) {
 function fromURL() {
   const p = new URLSearchParams(location.search)
   // Trending and Hidden gems bring their own order, and leaving them (or going Back) drops it, as the sidebar does
-  state.sort = p.get("sort") ?? (viewSort(p.get("f")) || (["trending", "saved"].includes(state.sort) ? prefs.sort : state.sort))
+  state.sort = p.get("sort") ?? (viewSort(p.get("f")) || (["trending", "saved", "you"].includes(state.sort) ? prefs.sort : state.sort))
   set(Object.fromEntries(["f", "a", "sa", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang", "page", "alt"].map((k) => [k, p.get(k) ?? ""])), true)
   scrollTo({ top: 0 })
 }
@@ -758,6 +852,7 @@ function set(patch, syncInputs) {
 const closeMenu = () => $("#app").classList.remove("open")
 $("#q").value = state.q
 $("#sort-match").hidden = $("#sort-match").disabled = !state.q
+if (!$('#sort [value="you"]')) $("#sort").add(new Option("Best for you", "you")) // made here, so a pre-drawn page has it too
 $("#sort").value = state.sort
 $("#lang").value = state.lang
 let t
@@ -800,7 +895,7 @@ $("#sidebar").addEventListener("click", (e) => {
   if (!n) return
   // views and sidebar groups are one choice: picking either clears the other; clicking the selected one again goes back
   const f = "f" in n.dataset ? n.dataset.f : ""
-  const sort = viewSort(f) || (["trending", "saved"].includes(state.sort) ? prefs.sort : state.sort)
+  const sort = viewSort(f) || (["trending", "saved", "you"].includes(state.sort) ? prefs.sort : state.sort)
   const d = n.dataset
   if ("alt" in d) { closeMenu(); return navigate("?alt=all") }
   if ("col" in d) { closeMenu(); scrollTo({ top: 0 }); return set({ col: "all", f: "", a: "", sa: "", form: "", with: "", q: "" }, true) }
@@ -923,6 +1018,7 @@ function openSettings() {
     <fieldset class="s-row"><legend>On each repo card</legend>${check("topics", "Topics")}${check("gain", "Stars gained")}${check("picked", "How many times it was picked")}</fieldset>
     <fieldset class="s-row"><legend>Sidebar</legend>${check("listCard", "Show the card linking to the list on GitHub")}</fieldset>
     <fieldset class="s-row"><legend>Right bar and in-list cards</legend>${check("doors", "Show the hidden gem, alternatives and collection cards. They sit in a bar on the right on wide screens and between the rows on smaller ones")}</fieldset>
+    ${you.hidden.length ? `<fieldset class="s-row"><legend>For you</legend><button class="btn" type="button" id="s-unhide">Show the ${you.hidden.length === 1 ? "repo" : `${you.hidden.length} repos`} you marked "Not for me"</button></fieldset>` : ""}
     <fieldset class="s-row"><legend>StarDash</legend>${check("stardash", "Show suggestions for StarDash, our tool for organizing your own stars")}</fieldset>
     <div class="s-foot"><button class="btn" type="button" id="s-reset">Reset to defaults</button></div>
   </form>`
@@ -944,8 +1040,9 @@ function setTheme(t) {
 $("#open-settings").addEventListener("click", openSettings)
 settings.addEventListener("click", (e) => {
   if (e.target.closest(".s-close")) return closeSettings()
+  if (e.target.closest("#s-unhide")) { setYou({ hidden: [] }); youChanged(); return openSettings() }
   if (e.target.closest("#s-reset")) {
-    prefs = { ...DEFAULT_PREFS }; savePrefs(); applyLook(); setTheme("system"); renderSidebar()
+    prefs = { ...DEFAULT_PREFS }; savePrefs(); applyLook(); youStale(); setTheme("system"); renderSidebar()
     set({ sort: viewSort(state.f) ? state.sort : prefs.sort, view: prefs.layout }, true)
     openSettings()
   }
@@ -954,6 +1051,7 @@ settings.addEventListener("change", (e) => {
   const { name, value, checked, type } = e.target
   if (name === "theme") return setTheme(value)
   prefs[name] = type === "checkbox" ? checked : value
+  youStale() // Hide AI repos changes who is in the running
   savePrefs(); applyLook()
   // a new default sort or layout applies to what's on screen now too, except in Trending and Saved, which keep their own order
   if (name === "sort" && !viewSort(state.f)) set({ sort: value }, true)
