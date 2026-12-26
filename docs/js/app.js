@@ -85,7 +85,7 @@ function readYou() {
 }
 let you = readYou(), youList = null, youRank = null // the ranked list, worked out when first needed and again after a change
 const YOU_MAX = 200 // past this the match is too thin to call it "for you"
-const youAll = () => (youList ??= rankFor(you, repos.filter(visible), worth)), forYou = () => youAll().slice(0, YOU_MAX)
+const forYou = () => (youList ??= rankFor(you, repos.filter(visible), worth).slice(0, YOU_MAX))
 const youAt = () => (youRank ??= new Map(forYou().map((x, i) => [x.r.r, i])))
 const youStale = () => { youList = youRank = null }
 function setYou(patch) {
@@ -139,9 +139,13 @@ const OLD_CATEGORY = {
 }
 const old = OLD_CATEGORY[params.get("c")] ?? {}
 const pick = (k, map) => { const v = params.get(k) ?? old[k] ?? ""; return !map || map.has(v) ? v : "" }
+// The home page and the full list are two places: "/" is home (f is "home"), "/?f=all" is every repo (f is ""). A link
+// that carries any filter, search or order is a list, as links made before home was its own page expect
+const LIST_KEYS = ["f", "a", "sa", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang", "sort", "view", "saved", "multi", "c", "page", "alt"]
+const viewIn = (p) => { const f = p.get("f"); return f === "all" ? "" : f ?? (LIST_KEYS.some((k) => p.has(k)) ? "" : "home") }
 const state = {
   a: pick("a", AREA), sa: "", form: pick("form", FORM), plat: pick("plat", PLAT), with: pick("with", WITH), tag: pick("tag", TAG), lic: pick("lic", LIC), setup: pick("setup", SETUP), col: pick("col", new Map([...COL, ["all"]])),
-  f: params.get("f") ?? (shared.length ? "shared" : params.has("multi") ? "multi" : ""), q: params.get("q") ?? "",
+  f: params.has("f") ? viewIn(params) : shared.length ? "shared" : params.has("multi") ? "multi" : viewIn(params), q: params.get("q") ?? "",
   repo: params.get("repo") ?? "", page: params.get("page") ?? "", alt: params.get("alt") ?? "", sort: params.get("sort") ?? (params.get("q") ? "match" : viewSort(params.get("f")) || prefs.sort), lang: params.get("lang") ?? "", view: params.get("view") ?? prefs.layout, shown: PAGE,
 }
 { const sa = params.get("sa") ?? old.sa; if (state.a && SUB.has(`${state.a}/${sa}`)) state.sa = sa }
@@ -152,6 +156,7 @@ const GEM_STARS = 1000
 // views that come with their own order: Trending and Hidden gems by heat, Saved by when you saved it
 function viewSort(f) { return f === "gems" ? "trending" : ["trending", "saved", "you"].includes(f) ? f : "" }
 const VIEWS = [
+  { f: "home", label: "Home", test: () => false }, // drawn by drawHome, never as a list
   { f: "", label: "All repos", test: () => true },
   { f: "you", label: "For you", test: (r) => youAt().has(r.r), get hidden() { return !hasProfile(you) } }, // no profile, no row
   { f: "trending", label: "Trending", test: (r) => r.h > 0 },
@@ -199,6 +204,7 @@ const item = (attr, key, label, count) =>
   `<button type="button" class="cat" data-${attr}="${esc(key)}" aria-current="false" title="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[key] ?? I[attr] ?? I[""]}</svg><span>${esc(label)}</span><span class="n">${count.toLocaleString("en-US")}</span></button>`
 I.alt = '<path d="M4 7h13l-3-3M20 17H7l3 3"/>'
 I.col = '<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5M3 18l9 5 9-5" opacity=".55"/>'
+I.home = '<path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-6h4v6"/>'
 I.you = '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'
 I.gems = '<g class="gem"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M8 9l4 12 4-12M8 9l4-6 4 6"/></g>'
 const ALTS = altGroups(repos)
@@ -207,7 +213,7 @@ let collapsed = false // the selected area's subareas are folded away; the area 
 function renderSidebar() {
   const pool = repos.filter(visible), count = (test) => pool.filter(test).length
   // ways to discover first, then Alternatives, and Saved last: it's the reader's own list, not another cut of ours
-  $("#views").innerHTML = "<h2>Browse</h2>" + VIEWS.filter((v) => !v.hidden && v.f !== "saved").map((v) => item("f", v.f, v.label, count(v.test))).join("")
+  $("#views").innerHTML = "<h2>Browse</h2>" + VIEWS.filter((v) => !v.hidden && v.f !== "saved").map((v) => item("f", v.f, v.label, v.f === "home" ? "" : count(v.test))).join("")
     + item("alt", "all", "Alternatives", ALTS.size) + (COL.size ? item("col", "all", "Collections", COL.size) : "") + item("f", "saved", "Saved", saved.length)
   let html
   if (prefs.sidebar === "form") html = "<h2>Forms</h2>" + TX.forms.map(([id, name]) => [id, name, count((r) => r.fo?.includes(id))]).filter((x) => x[2]).sort((a, b) => b[2] - a[2]).map(([id, name, n]) => item("form", id, name, n)).join("")
@@ -331,7 +337,7 @@ function lead(list) {
   return "spot" // tells the list its first repo is shown here, so it starts at number two
 }
 
-// Doorways: most visits are the home list and nothing else, so the plain "All repos" list carries three full-width
+// Doorways: the plain "All repos" list carries three full-width
 // cards into the parts of the site a sidebar link doesn't sell: alternatives, a collection and a hidden gem. The
 // gem changes with the day's data; the products and the collection start from the day's and then take turns while
 // the page is open (the timer below doors). Placed after rows 2, 5 and 8 of cards (items 6, 16 and 28 of a
@@ -427,9 +433,9 @@ homeEl.hidden = true
 findEl.className = "find"; findEl.setAttribute("aria-labelledby", "find-h")
 askEl.className = "ask"; askEl.setAttribute("aria-labelledby", "ask-h")
 homeEl.append(findEl, askEl)
-document.querySelector(".page-head").before(homeEl)
+railWrap.before(homeEl)
 // First on the home page: repos to discover. Four hidden gems, in turn from the day's hottest twelve so the set changes
-// daily, then the top three of Trending. A reader who said what they're into gets eight picks above them, and gems that match.
+// daily, then the top three of Trending. A reader who said what they're into gets eight picks in place of the gems.
 let found = "", youOpen = false, youNote = "", youBusy = false, lastHidden = ""
 const YOU_PICKS = 8
 const gemCard = (r, door = "find", why = "") => { const [owner, name] = r.r.split("/"), su = setupOf(r.fo, r.ho)
@@ -453,18 +459,16 @@ function youSetup() {
     ${on ? `<div class="you-end"><button type="button" class="btn primary" data-you="done">Done</button><button type="button" class="link" data-you="clear">Start over</button></div>` : ""}</div>`
 }
 function drawFind() {
-  const on = hasProfile(you), gone = new Set(you.hidden), hot = repos.filter((r) => r.h > 0 && visible(r) && !gone.has(r.r)).sort((a, b) => b.h - a.h), gems = hot.filter((r) => r.s < GEM_STARS)
-  const mine = on ? spread(forYou(), YOU_PICKS) : [], shown = new Set(mine.map((x) => x.r))
-  // your gems first, in the order they match; the day's hottest fill what's left
-  const small = new Set(gems), match = on ? youAll().filter((x) => x.fit >= 0.4 && small.has(x.r) && !shown.has(x.r)).map((x) => x.r).slice(0, 4) : []
-  const pool = gems.filter((r) => !shown.has(r) && !match.includes(r)).slice(0, 12)
-  const n = (Math.floor(Date.parse(TODAY) / 864e5) * 4) % (pool.length || 1), picks = [...match, ...pool.slice(n), ...pool.slice(0, n)].slice(0, 4)
-  const youRow = !mine.length ? "" : `<div class="find-head"><h3>Picked for you</h3><a href="?f=you" data-door="you">All ${forYou().length} matches</a></div>
+  const on = hasProfile(you), gone = new Set(you.hidden), shownRepos = repos.filter(visible), hot = shownRepos.filter((r) => r.h > 0 && !gone.has(r.r)).sort((a, b) => b.h - a.h), gems = hot.filter((r) => r.s < GEM_STARS)
+  const mine = on ? spread(forYou(), YOU_PICKS) : [], pool = gems.slice(0, 12)
+  const n = (Math.floor(Date.parse(TODAY) / 864e5) * 4) % (pool.length || 1), picks = [...pool.slice(n), ...pool.slice(0, n)].slice(0, 4)
+  const cards = mine.length ? `<div class="find-head"><h3>Picked for you</h3><a href="?f=you" data-door="you">All ${forYou().length} matches</a></div>
     <div class="gem-row">${mine.map((x) => `<div class="you-card">${gemCard(x.r, "you", youWhy(x))}<button type="button" class="nope" data-nope="${esc(x.r.r)}" aria-label="Not for me: ${esc(x.r.r.split("/")[1])}" title="Not for me">${NOPE}</button></div>`).join("")}</div>`
+    : `<div class="find-head"><h3>Did you know these yet?</h3><a href="?f=gems" data-door="find">All ${gems.length} hidden gems</a></div><div class="gem-row">${picks.map((r) => gemCard(r)).join("")}</div>`
   const html = !picks.length ? "" : `<h2 id="find-h">Cool GitHub repos you haven't heard of yet</h2><p class="find-sub">Some of them blow up later. See them here first.</p>
-    ${youSetup()}<p class="you-note" role="status">${youNote}</p>${youRow}
-    <div class="find-head"><h3>${match.length === 4 ? "Hidden gems that match" : "Did you know these yet?"}</h3><a href="?f=gems" data-door="find">All ${gems.length} hidden gems</a></div><div class="gem-row">${picks.map((r) => gemCard(r)).join("")}</div>
-    <div class="find-head"><h3>What everyone's starring right now</h3><a href="?f=trending" data-door="find">All trending</a></div><div class="mv-row">${hot.slice(0, 3).map(tile).join("")}</div>`
+    ${youSetup()}<p class="you-note" role="status">${youNote}</p>${cards}
+    <div class="find-head"><h3>What everyone's starring right now</h3><a href="?f=trending" data-door="find">All trending</a></div><div class="mv-row">${hot.slice(0, 3).map(tile).join("")}</div>
+    <p class="find-all"><a class="btn" href="?f=all" data-door="all">Browse all ${shownRepos.length.toLocaleString("en-US")} repos</a></p>`
   if (html !== found) {
     const typed = $("#you-in")?.value ?? "" // drawing again would drop it
     findEl.innerHTML = found = html
@@ -658,20 +662,33 @@ function showCollection(c) {
   const place = `collection/${c.id}`
   if (place !== counted.place) count((counted.place = place), "Collection")
 }
+// home: things to discover, then the question. The list has its own page, so none of its controls show here
+function drawHome() {
+  if (!askEl.firstChild) drawAsk()
+  drawFind()
+  askEl.hidden = !askEl.firstChild
+  homeEl.hidden = false; railWrap.hidden = true
+  document.body.dataset.cols = ""
+  document.querySelectorAll("[data-a], [data-sa], [data-form], [data-with], [data-col]").forEach((n) => n.setAttribute("aria-current", "false"))
+  document.querySelectorAll("[data-f]").forEach((n) => n.setAttribute("aria-current", String(n.dataset.f === "home")))
+  syncURL()
+  if (counted.place !== "view/home") count((counted.place = "view/home"), "View")
+}
 function render() {
   const onPage = !!(state.page || state.alt)
-  rail(false) // the list below turns it back on when this is the plain home list on a wide window
+  rail(false) // the list below turns it back on when this is a list on a wide window
   $("#repo-page").hidden = !onPage
   for (const el of document.querySelectorAll(".page > :not(#repo-page)")) el.hidden = onPage
-  homeEl.hidden = true // shown again below, on the plain home list only
+  homeEl.hidden = true
   document.querySelectorAll("[data-alt]").forEach((n) => n.setAttribute("aria-current", String(!!state.alt)))
   if (onPage) { if (state.alt) document.querySelectorAll("[data-f]").forEach((n) => n.setAttribute("aria-current", "false")); return showPage(), syncURL() }
   if (shownPage) { shownPage = ""; document.title = TITLE }
+  if (state.f === "home") return drawHome()
   document.querySelectorAll("[data-col]").forEach((n) => n.setAttribute("aria-current", String(!!state.col)))
   if (state.col && !stacks) return void loadStacks().then(render) // the stacks need two more files; draw when they're in
   if (state.col === "all") return showCollections()
   if (inCol() && !state.q) return showCollection(inCol()) // a search from inside a collection falls through to the plain list
-  const view = VIEWS.find((v) => v.f === state.f) ?? VIEWS[0]
+  const view = VIEWS.find((v) => v.f === state.f) ?? VIEWS.find((v) => !v.f)
   let list = repos.filter((r) => visible(r) && view.test(r) && facetMatch(r) && (!state.lang || r.g === state.lang))
   const scores = search(state.q, list)
   if (scores) list = list.filter((r) => scores.has(r))
@@ -692,24 +709,19 @@ function render() {
   moves = layout === "wire" && !col && MOVE_SCORES[state.sort] && !scores ? rankMoves(list, MOVE_SCORES[state.sort]) : null
   let heroed = false // the hero is number one: when it shows the list's first repo, the list itself starts at two
   if (state.view === "wire" && !col) heroed = lead(list) === "spot"; else $("#lead").hidden = true // phones get the list rows, but keep the lead
-  const home = !col && !state.f && !state.q && !anyFacet() && !state.lang
+  const plain = !col && !state.f && !state.q && !anyFacet() && !state.lang
   // the bar sits beside every list and stays through filters and searches, so the page doesn't jump when one is applied. Not Saved or a shared list
   const barOk = prefs.doors && !col && ["", "you", "trending", "gems", "new", "multi"].includes(state.f)
   const railOn = rail(barOk && railFits()) // before the columns are counted: the bar narrows the list
-  railEl.classList.toggle("no-gem", home || state.f === "gems") // the gem card would repeat the gems beside it
-  if (home && !askEl.firstChild) drawAsk()
-  if (home) drawFind()
-  askEl.hidden = !askEl.firstChild
-  homeEl.hidden = !home
-  railEl.classList.toggle("no-alt", home && !askEl.hidden) // the question above already offers the alternatives
+  railEl.classList.toggle("no-gem", state.f === "gems") // the gem card would repeat the list beside it
   const cols = getComputedStyle(el).gridTemplateColumns.split(" ").length
   const page = list.slice(0, state.shown).map(layout === "wire" ? row : card)
   if (heroed) page.shift()
   if (list.length <= state.shown) page.push(...gone.map((n) => `<div class="repo gone"><div class="head"><div class="name"><strong>${esc(n.split("/")[1])}</strong><span>${esc(n.split("/")[0])}</span></div>${saveBtn(n)}</div><p class="line">No longer on the list. <a href="https://github.com/${esc(n)}" target="_blank" rel="noopener">Open on GitHub</a></p></div>`))
-  // doorways on the plain home list only: in the bar when it is showing, else between the rows, last one first so each lands on a whole row
-  if (home && !railOn && prefs.doors) { const at = layout === "cards" ? DOOR_ROWS.map((r) => r * cols) : DOOR_ITEMS
+  // doorways on the plain All repos list only: in the bar when it is showing, else between the rows, last one first so each lands on a whole row
+  if (plain && !railOn && prefs.doors) { const at = layout === "cards" ? DOOR_ROWS.map((r) => r * cols) : DOOR_ITEMS
     if (!talkLoading) loadTalk().then((h) => { if (h && !state.page) render() }) // the posts arrive after the first draw; draw once more with their card
-    const d = doors().filter((x) => !/aria-label="(A hidden gem|Open source alternatives)"/.test(x)); if (talkHtml) d.unshift(talkHtml)
+    const d = doors(); if (talkHtml) d.splice(1, 0, talkHtml) // second, after the alternatives
     d.map((d, i) => [at[i], d]).reverse().forEach(([i, d]) => { if (page.length > i) page.splice(i, 0, d) }) }
   const empty = state.f === "you" && !hasProfile(you)
     ? `<div class="empty">Nothing picked for you yet. Tell the <a href="./">home page</a> what you're into.</div>`
@@ -768,10 +780,14 @@ const counted = { place: "", q: "", t: 0 }
 function syncURL() {
   const p = new URLSearchParams()
   for (const k of ["f", "a", "sa", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang", "repo", "page", "alt"]) if (state[k] && !(k === "f" && state.f === "shared")) p.set(k, state[k])
+  if (state.f === "home") p.delete("f")
   if (state.f === "shared") p.set("saved", shared.join(","))
+  if (!state.f && !LIST_KEYS.some((k) => p.has(k))) p.set("f", "all")
+  if (state.f !== "home") {
   // left out only when it's what this browser falls back to on load, so a reload lands where you were
   if (state.sort !== prefs.sort && !(state.sort === "match" && state.q)) p.set("sort", state.sort)
   if (state.view !== prefs.layout) p.set("view", state.view)
+  }
   history.replaceState(null, "", `${location.pathname}${p.size ? `?${p}` : ""}`)
 }
 
@@ -828,17 +844,19 @@ function fromURL() {
   const p = new URLSearchParams(location.search)
   // Trending and Hidden gems bring their own order, and leaving them (or going Back) drops it, as the sidebar does
   state.sort = p.get("sort") ?? (viewSort(p.get("f")) || (["trending", "saved", "you"].includes(state.sort) ? prefs.sort : state.sort))
-  set(Object.fromEntries(["f", "a", "sa", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang", "page", "alt"].map((k) => [k, p.get(k) ?? ""])), true)
+  set({ ...Object.fromEntries(["a", "sa", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang", "page", "alt"].map((k) => [k, p.get(k) ?? ""])), f: viewIn(p) }, true)
   scrollTo({ top: 0 })
 }
 addEventListener("popstate", fromURL)
 const inApp = (e) => { const a = e.target.closest('a[href^="?"]'); return a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0 ? a : null }
 
+const goHome = () => { if (state.f !== "home" || state.page || state.alt) history.pushState(null, "", location.pathname); moved = true; fromURL() }
 function set(patch, syncInputs) {
   if (landed) { landed = false; document.title = TITLE }
   const hadQ = state.q
   if (state.col && !("col" in patch) && ["f", "a", "sa", "form", "with"].some((k) => k in patch)) patch = { ...patch, col: "" } // moving to another view or area leaves the collection
   if (!("page" in patch || "alt" in patch)) patch = { ...patch, page: "", alt: "" } // any change to the list leaves the repo page
+  if (state.f === "home" && !("f" in patch) && ["a", "form", "plat", "with", "tag", "lic", "setup", "col", "q", "lang"].some((k) => patch[k])) patch = { ...patch, f: "" } // a search or filter from home opens the list
   Object.assign(state, patch, "shown" in patch ? {} : { shown: PAGE })
   // typing a search switches to Best match; clearing it goes back to the usual order
   if (state.q && !hadQ && !("sort" in patch)) state.sort = "match", (syncInputs = true)
@@ -898,6 +916,7 @@ $("#sidebar").addEventListener("click", (e) => {
   const sort = viewSort(f) || (["trending", "saved", "you"].includes(state.sort) ? prefs.sort : state.sort)
   const d = n.dataset
   if ("alt" in d) { closeMenu(); return navigate("?alt=all") }
+  if (f === "home") { closeMenu(); return goHome() }
   if ("col" in d) { closeMenu(); scrollTo({ top: 0 }); return set({ col: "all", f: "", a: "", sa: "", form: "", with: "", q: "" }, true) }
   if ("sa" in d) set({ sa: d.sa === state.sa ? "" : d.sa })
   else if ("a" in d) {
@@ -1285,7 +1304,7 @@ $("#repo-page").addEventListener("click", async (e) => {
   if (a) { e.preventDefault(); return navigate(a.getAttribute("href")) }
   const b = e.target.closest("button")
   if (!b) return
-  if ("back" in b.dataset) return moved ? history.back() : set({ page: "", alt: "" }, true)
+  if ("back" in b.dataset) return moved ? history.back() : goHome()
   if ("save" in b.dataset) return toggleSave(b.dataset.save)
   if ("clone" in b.dataset || "badge" in b.dataset) return copyClone(b)
   if ("share" in b.dataset) return share(b.dataset.share, b)
@@ -1303,7 +1322,7 @@ if (params.has("settings")) openSettings()
   const clear = { f: "", a: "", sa: "", form: "", plat: "", with: "", tag: "", lic: "", setup: "", col: "", lang: "", q: "" }
   let all = null, items = [], at = 0
   const commands = () => (all ??= [
-    ...VIEWS.filter((v) => !v.hidden).map((v) => ({ kind: "View", label: v.label, run: () => set({ ...clear, f: v.f, ...(viewSort(v.f) ? { sort: viewSort(v.f) } : {}) }, true) })),
+    ...VIEWS.filter((v) => !v.hidden).map((v) => ({ kind: "View", label: v.label, run: () => v.f === "home" ? goHome() : set({ ...clear, f: v.f, ...(viewSort(v.f) ? { sort: viewSort(v.f) } : {}) }, true) })),
     ...TX.areas.flatMap((a) => [{ kind: "Area", label: a.name, run: () => set({ a: a.id, sa: "" }, true) }, ...a.subs.map(([id, name]) => ({ kind: "Area", label: `${a.name} › ${name}`, run: () => set({ a: a.id, sa: id }, true) }))]),
     ...[...TAG].map(([t, n]) => ({ kind: "Theme", label: t, n, run: () => set({ tag: t }, true) })),
     ...TX.forms.map(([id, name]) => ({ kind: "Form", label: name, run: () => set({ form: id }, true) })),
@@ -1314,7 +1333,7 @@ if (params.has("settings")) openSettings()
     ...SETUP_KINDS.map(([id, name]) => ({ kind: "Setup", label: name, run: () => set({ setup: id }, true) })),
     ...langs.map(([l, n]) => ({ kind: "Language", label: l, n, run: () => set({ lang: l }, true) })),
     ...[...ALTS.values()].map((g) => ({ kind: "Instead of", label: g.name, n: g.repos.length, run: () => set({ alt: g.name }) })),
-    ...[...$("#sort").options].filter((o) => !o.hidden).map((o) => ({ kind: "Sort by", label: o.textContent, run: () => set({ sort: o.value }, true) })),
+    ...[...$("#sort").options].filter((o) => !o.hidden).map((o) => ({ kind: "Sort by", label: o.textContent, run: () => set({ sort: o.value, ...(state.f === "home" ? { f: "" } : {}) }, true) })),
     { kind: "Action", label: "Clear all filters", run: () => set(clear, true) },
   ])
   // 0 the label is the query, 1 it starts with it, 2 every word appears somewhere in "kind label"; -1 no match.
