@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open source alternatives to NetBox: IPMaze | starwire</title>
 <link rel="canonical" href="https://starwire.foo/alternatives/netbox/">
-<meta name="description" content="1 open source project does the same job as NetBox. Free, and many you can self-host.">
+<meta name="description" content="1 open source project does the same job as NetBox, ranked by how much of what NetBox does each one covers. Free, and many you can self-host.">
 <meta name="theme-color" content="#141414">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://starwire.foo/alternatives/netbox/">
 <meta property="og:title" content="Open source alternatives to NetBox: IPMaze | starwire">
-<meta property="og:description" content="1 open source project does the same job as NetBox. Free, and many you can self-host.">
+<meta property="og:description" content="1 open source project does the same job as NetBox, ranked by how much of what NetBox does each one covers. Free, and many you can self-host.">
 <meta property="og:image" content="https://r.starwire.foo/instead-of/netbox/card.png?v=2026-12-27">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -82,19 +82,20 @@
       <section class="rp" id="repo-page" aria-live="polite"><div class="rp-top"><button type="button" class="rp-back" data-back><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to the list</button><nav class="rp-crumbs" aria-label="Where it sits"><a href="?alt=all">Alternatives</a></nav></div>
   <section class="hero alt-hero"><div class="who">
     <h1>Open source alternatives to NetBox</h1>
-    <p class="line">One project on starwire does the same job. The most active come first: steady commits, recent releases and issues getting closed.</p>
+    <p class="line">One project on starwire does the same job. Ranked by how much of what NetBox does each one covers, read from its README and website. Ties go to the most active.</p>
   </div>
     <div class="acts"><button type="button" class="btn" data-share="instead-of/netbox" aria-label="Copy a share link"><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg><span>Share</span></button></div></section>
-  
+  <section class="jobs" aria-labelledby="jobs"><h2 id="jobs">What NetBox does</h2><ol class="job-list"><li class="core">IP address and prefix management<small>core</small></li><li class="core">Device and rack inventory<small>core</small></li><li class="">VLAN and VRF tracking</li><li class="">Cable and connection records</li><li class="">REST or GraphQL API</li><li class="">Change history</li><li class="">Custom fields and tags</li><li class="">User permissions</li></ol><p class="foot-note">Each dot in the table is one job, in this order. Square dots are core jobs and count double. Full means yes, half means partly. "See the evidence" under a project shows the line behind each one. Coverage is what a project documents, not how well it works or how hard it is to move to. <a href="how.html#fit">How we score this</a></p></section>
   <section aria-label="Alternatives to NetBox"><div class="cmp alt-table"><table>
-    <thead><tr><th scope="col">Project</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
+    <thead><tr><th scope="col">Project</th><th scope="col">Covers</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
     <tbody><tr>
       <th scope="row"><a class="alt-name" href="?page=amaze-labs%2FIPMaze"><img src="https://avatars.githubusercontent.com/u/163414248?s=56" alt="" width="28" height="28" loading="lazy" decoding="async"><span><b>IPMaze</b><small>IP address management for homelabs and small networks</small></span></a></th>
-      <td data-k="Stars"><span class="s">529</span><small class="w">+322</small></td>
+      <td data-k="Covers"><span class="fit"><b>Replaces it</b></span><span class="fit-row"><span class="fit-dots"><i class="m-y core" title="IP address and prefix management: yes. &quot;every network with its usage, DHCP pool, gateway and an address map&quot;"></i><i class="m-p core" title="Device and rack inventory: partly. &quot;Physical hosts and virtual machines grouped by site, cluster and role&quot;"></i><i class="m-p" title="VLAN and VRF tracking: partly. &quot;Servers, VLAN 10&quot;"></i><i class="m-y" title="Cable and connection records: yes. &quot;what is plugged into each port, LAGs, PoE&quot;"></i><i class="m-y" title="REST or GraphQL API: yes. &quot;a REST API with OpenAPI docs, static API tokens&quot;"></i><i class="m-y" title="Change history: yes. &quot;see who changed what in the audit log&quot;"></i><i class="m-p" title="Custom fields and tags: partly. &quot;interfaces, bonds, bridges, labels and roles&quot;"></i><i class="m-y" title="User permissions: yes. &quot;shared workspaces with admin / manager / viewer roles&quot;"></i></span><small>80%</small></span></td><td data-k="Stars"><span class="s">529</span><small class="w">+322</small></td>
       <td data-k="Commits, 12 weeks" class="c-commits"><div class="bar"><span style="width:5rem"></span>589</div></td>
       <td data-k="Last release" class="c-rel">4 days ago</td><td data-k="Issues closed vs opened" class="c-iss"><span class="lvl-good"><i class="dot"></i>94%</span></td>
       <td data-k="Setup" title="Self-hostable service. Someone technical sets it up on a server, usually with Docker."><span class="su lv-3"><span class="su-bars" role="img" aria-label="Setup effort 3 of 3"><i></i><i></i><i></i></span><b>Needs a server</b></span></td>
-      <td data-k="License" class="c-lic">AGPL-3.0</td></tr></tbody></table></div>
+      <td data-k="License" class="c-lic">AGPL-3.0</td></tr><tr class="ev"><td colspan="8"><details><summary><span><b>Covers 1 of 2 core jobs.</b> Partly: Device and rack inventory; VLAN and VRF tracking; Custom fields and tags.</span><u>See the evidence</u></summary>
+      <ul class="ev-list"><li class="m-y"><i class="core"></i><div><b>IP address and prefix management</b><small>core</small><em>Yes</em><q>every network with its usage, DHCP pool, gateway and an address map</q></div></li><li class="m-p"><i class="core"></i><div><b>Device and rack inventory</b><small>core</small><em>Partly</em><q>Physical hosts and virtual machines grouped by site, cluster and role</q></div></li><li class="m-p"><i class=""></i><div><b>VLAN and VRF tracking</b><em>Partly</em><q>Servers, VLAN 10</q></div></li><li class="m-y"><i class=""></i><div><b>Cable and connection records</b><em>Yes</em><q>what is plugged into each port, LAGs, PoE</q></div></li><li class="m-y"><i class=""></i><div><b>REST or GraphQL API</b><em>Yes</em><q>a REST API with OpenAPI docs, static API tokens</q></div></li><li class="m-y"><i class=""></i><div><b>Change history</b><em>Yes</em><q>see who changed what in the audit log</q></div></li><li class="m-p"><i class=""></i><div><b>Custom fields and tags</b><em>Partly</em><q>interfaces, bonds, bridges, labels and roles</q></div></li><li class="m-y"><i class=""></i><div><b>User permissions</b><em>Yes</em><q>shared workspaces with admin / manager / viewer roles</q></div></li></ul></details></td></tr></tbody></table></div>
     <p class="foot-note">Vital signs from GitHub, checked weekly. <a href="how.html#vitals">How we read these</a> &middot; <a href="how.html#setup">How setup is read</a></p></section>
   
   </section>

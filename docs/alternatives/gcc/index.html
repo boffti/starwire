@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open source alternatives to GCC: ftlc | starwire</title>
 <link rel="canonical" href="https://starwire.foo/alternatives/gcc/">
-<meta name="description" content="1 open source project does the same job as GCC. Free, and many you can self-host.">
+<meta name="description" content="1 open source project does the same job as GCC, ranked by how much of what GCC does each one covers. Free, and many you can self-host.">
 <meta name="theme-color" content="#141414">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://starwire.foo/alternatives/gcc/">
 <meta property="og:title" content="Open source alternatives to GCC: ftlc | starwire">
-<meta property="og:description" content="1 open source project does the same job as GCC. Free, and many you can self-host.">
+<meta property="og:description" content="1 open source project does the same job as GCC, ranked by how much of what GCC does each one covers. Free, and many you can self-host.">
 <meta property="og:image" content="https://r.starwire.foo/instead-of/gcc/card.png?v=2026-12-27">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -82,19 +82,20 @@
       <section class="rp" id="repo-page" aria-live="polite"><div class="rp-top"><button type="button" class="rp-back" data-back><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to the list</button><nav class="rp-crumbs" aria-label="Where it sits"><a href="?alt=all">Alternatives</a></nav></div>
   <section class="hero alt-hero"><div class="who">
     <h1>Open source alternatives to GCC</h1>
-    <p class="line">One project on starwire does the same job. The most active come first: steady commits, recent releases and issues getting closed.</p>
+    <p class="line">One project on starwire does the same job. Ranked by how much of what GCC does each one covers, read from its README and website. Ties go to the most active.</p>
   </div>
     <div class="acts"><button type="button" class="btn" data-share="instead-of/gcc" aria-label="Copy a share link"><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg><span>Share</span></button></div></section>
-  
+  <section class="jobs" aria-labelledby="jobs"><h2 id="jobs">What GCC does</h2><ol class="job-list"><li class="core">C compilation<small>core</small></li><li class="core">C++ compilation<small>core</small></li><li class="core">Code generation for many processors<small>core</small></li><li class="">Optimization levels</li><li class="">Current language standards support</li><li class="">Debug information</li><li class="">Warnings and static analysis</li><li class="">Fortran and other languages</li></ol><p class="foot-note">Each dot in the table is one job, in this order. Square dots are core jobs and count double. Full means yes, half means partly. "See the evidence" under a project shows the line behind each one. Coverage is what a project documents, not how well it works or how hard it is to move to. <a href="how.html#fit">How we score this</a></p></section>
   <section aria-label="Alternatives to GCC"><div class="cmp alt-table"><table>
-    <thead><tr><th scope="col">Project</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
+    <thead><tr><th scope="col">Project</th><th scope="col">Covers</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
     <tbody><tr>
       <th scope="row"><a class="alt-name" href="?page=rysana-os%2Fftlc"><img src="https://avatars.githubusercontent.com/u/342216017?s=56" alt="" width="28" height="28" loading="lazy" decoding="async"><span><b>ftlc</b><small>C and C++ compiler with its own runtime and no dependencies</small></span></a></th>
-      <td data-k="Stars"><span class="s">1.3k</span><small class="w">+1.3k</small></td>
+      <td data-k="Covers"><span class="fit"><b>Replaces it</b></span><span class="fit-row"><span class="fit-dots"><i class="m-y core" title="C compilation: yes. &quot;FTLC is a C and C++ compiler&quot;"></i><i class="m-y core" title="C++ compilation: yes. &quot;FTLC is a C and C++ compiler&quot;"></i><i class="m-p core" title="Code generation for many processors: partly. &quot;For x86-64, arm64 and WebAssembly, on Linux, macOS and Windows&quot;"></i><i class="m-y" title="Optimization levels: yes. &quot;A clean -O3 build of RocksDB&quot;"></i><i class="m-y" title="Current language standards support: yes. &quot;FTLC is a fast C23 and C++23 compiler&quot;"></i><i class="m-n" title="Debug information: not shown"></i><i class="m-p" title="Warnings and static analysis: partly. &quot;Clear diagnostics with auto-fixes, built-in lints&quot;"></i><i class="m-n" title="Fortran and other languages: not shown"></i></span><small>68%</small></span></td><td data-k="Stars"><span class="s">1.3k</span><small class="w">+1.3k</small></td>
       <td data-k="Commits, 12 weeks" class="c-commits">Not measured</td>
       <td data-k="Last release" class="c-rel">Not measured</td><td data-k="Issues closed vs opened" class="c-iss">Not measured</td>
       <td data-k="Setup" title="Command-line tool. Installed and run by typing commands."><span class="su lv-2"><span class="su-bars" role="img" aria-label="Setup effort 2 of 3"><i></i><i></i><i></i></span><b>Uses the terminal</b></span></td>
-      <td data-k="License" class="c-lic">Custom license</td></tr></tbody></table></div>
+      <td data-k="License" class="c-lic">Custom license</td></tr><tr class="ev"><td colspan="8"><details><summary><span><b>Covers 2 of 3 core jobs.</b> Partly: Code generation for many processors; Warnings and static analysis. Not shown: Debug information; Fortran and other languages.</span><u>See the evidence</u></summary>
+      <ul class="ev-list"><li class="m-y"><i class="core"></i><div><b>C compilation</b><small>core</small><em>Yes</em><q>FTLC is a C and C++ compiler</q></div></li><li class="m-y"><i class="core"></i><div><b>C++ compilation</b><small>core</small><em>Yes</em><q>FTLC is a C and C++ compiler</q></div></li><li class="m-p"><i class="core"></i><div><b>Code generation for many processors</b><small>core</small><em>Partly</em><q>For x86-64, arm64 and WebAssembly, on Linux, macOS and Windows</q></div></li><li class="m-y"><i class=""></i><div><b>Optimization levels</b><em>Yes</em><q>A clean -O3 build of RocksDB</q></div></li><li class="m-y"><i class=""></i><div><b>Current language standards support</b><em>Yes</em><q>FTLC is a fast C23 and C++23 compiler</q></div></li><li class="m-n"><i class=""></i><div><b>Debug information</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-p"><i class=""></i><div><b>Warnings and static analysis</b><em>Partly</em><q>Clear diagnostics with auto-fixes, built-in lints</q></div></li><li class="m-n"><i class=""></i><div><b>Fortran and other languages</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li></ul></details></td></tr></tbody></table></div>
     <p class="foot-note">Vital signs from GitHub, checked weekly. <a href="how.html#vitals">How we read these</a> &middot; <a href="how.html#setup">How setup is read</a></p></section>
   
   <section aria-labelledby="also"><h2 id="also">These also replace</h2><div class="alt-chips"><a href="?alt=Clang">Clang<span>1</span></a></div></section></section>

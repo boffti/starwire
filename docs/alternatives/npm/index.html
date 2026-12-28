@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open source alternatives to npm: pnpm | starwire</title>
 <link rel="canonical" href="https://starwire.foo/alternatives/npm/">
-<meta name="description" content="1 open source project does the same job as npm. Free, and many you can self-host.">
+<meta name="description" content="1 open source project does the same job as npm, ranked by how much of what npm does each one covers. Free, and many you can self-host.">
 <meta name="theme-color" content="#141414">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://starwire.foo/alternatives/npm/">
 <meta property="og:title" content="Open source alternatives to npm: pnpm | starwire">
-<meta property="og:description" content="1 open source project does the same job as npm. Free, and many you can self-host.">
+<meta property="og:description" content="1 open source project does the same job as npm, ranked by how much of what npm does each one covers. Free, and many you can self-host.">
 <meta property="og:image" content="https://r.starwire.foo/instead-of/npm/card.png?v=2026-12-27">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -82,19 +82,20 @@
       <section class="rp" id="repo-page" aria-live="polite"><div class="rp-top"><button type="button" class="rp-back" data-back><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to the list</button><nav class="rp-crumbs" aria-label="Where it sits"><a href="?alt=all">Alternatives</a></nav></div>
   <section class="hero alt-hero"><div class="who">
     <h1>Open source alternatives to npm</h1>
-    <p class="line">One project on starwire does the same job. The most active come first: steady commits, recent releases and issues getting closed.</p>
+    <p class="line">One project on starwire does the same job. Ranked by how much of what npm does each one covers, read from its README and website. Ties go to the most active.</p>
   </div>
     <div class="acts"><button type="button" class="btn" data-share="instead-of/npm" aria-label="Copy a share link"><svg style="fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg><span>Share</span></button></div></section>
-  
+  <section class="jobs" aria-labelledby="jobs"><h2 id="jobs">What npm does</h2><ol class="job-list"><li class="core">Package installation from the registry<small>core</small></li><li class="core">Dependency version locking<small>core</small></li><li class="">Script running</li><li class="">Package publishing</li><li class="">Workspaces for several packages</li><li class="">Security audit</li><li class="">One-off package commands</li><li class="">Private package support</li></ol><p class="foot-note">Each dot in the table is one job, in this order. Square dots are core jobs and count double. Full means yes, half means partly. "See the evidence" under a project shows the line behind each one. Coverage is what a project documents, not how well it works or how hard it is to move to. <a href="how.html#fit">How we score this</a></p></section>
   <section aria-label="Alternatives to npm"><div class="cmp alt-table"><table>
-    <thead><tr><th scope="col">Project</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
+    <thead><tr><th scope="col">Project</th><th scope="col">Covers</th><th scope="col">Stars</th><th scope="col" class="c-commits">Commits, 12 weeks</th><th scope="col" class="c-rel">Last release</th><th scope="col" class="c-iss">Closed vs opened</th><th scope="col">Setup</th><th scope="col" class="c-lic">License</th></tr></thead>
     <tbody><tr>
       <th scope="row"><a class="alt-name" href="?page=pnpm%2Fpnpm"><img src="https://avatars.githubusercontent.com/u/21320719?s=56" alt="" width="28" height="28" loading="lazy" decoding="async"><span><b>pnpm</b><small>Fast, disk space efficient package manager for JavaScript</small></span></a></th>
-      <td data-k="Stars"><span class="s">37k</span></td>
+      <td data-k="Covers"><span class="fit"><b>Replaces it</b></span><span class="fit-row"><span class="fit-dots"><i class="m-y core" title="Package installation from the registry: yes. &quot;pnpm is a drop-in replacement for npm&quot;"></i><i class="m-y core" title="Dependency version locking: yes. &quot;Has a lockfile called pnpm-lock.yaml&quot;"></i><i class="m-y" title="Script running: yes. &quot;filtering to run tasks on just the projects you touched&quot;"></i><i class="m-n" title="Package publishing: not shown"></i><i class="m-y" title="Workspaces for several packages: yes. &quot;First-class monorepos: the workspace protocol for local packages&quot;"></i><i class="m-n" title="Security audit: not shown"></i><i class="m-n" title="One-off package commands: not shown"></i><i class="m-n" title="Private package support: not shown"></i></span><small>60%</small></span></td><td data-k="Stars"><span class="s">37k</span></td>
       <td data-k="Commits, 12 weeks" class="c-commits">Not measured</td>
       <td data-k="Last release" class="c-rel">Not measured</td><td data-k="Issues closed vs opened" class="c-iss">Not measured</td>
       <td data-k="Setup" title="Command-line tool. Installed and run by typing commands."><span class="su lv-2"><span class="su-bars" role="img" aria-label="Setup effort 2 of 3"><i></i><i></i><i></i></span><b>Uses the terminal</b></span></td>
-      <td data-k="License" class="c-lic">MIT</td></tr></tbody></table></div>
+      <td data-k="License" class="c-lic">MIT</td></tr><tr class="ev"><td colspan="8"><details><summary><span><b>Covers all 2 core jobs.</b> Not shown: Package publishing; Security audit; One-off package commands; Private package support.</span><u>See the evidence</u></summary>
+      <ul class="ev-list"><li class="m-y"><i class="core"></i><div><b>Package installation from the registry</b><small>core</small><em>Yes</em><q>pnpm is a drop-in replacement for npm</q></div></li><li class="m-y"><i class="core"></i><div><b>Dependency version locking</b><small>core</small><em>Yes</em><q>Has a lockfile called pnpm-lock.yaml</q></div></li><li class="m-y"><i class=""></i><div><b>Script running</b><em>Yes</em><q>filtering to run tasks on just the projects you touched</q></div></li><li class="m-n"><i class=""></i><div><b>Package publishing</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-y"><i class=""></i><div><b>Workspaces for several packages</b><em>Yes</em><q>First-class monorepos: the workspace protocol for local packages</q></div></li><li class="m-n"><i class=""></i><div><b>Security audit</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-n"><i class=""></i><div><b>One-off package commands</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li><li class="m-n"><i class=""></i><div><b>Private package support</b><em>Not shown</em><span>Neither the README nor the website mentions it.</span></div></li></ul></details></td></tr></tbody></table></div>
     <p class="foot-note">Vital signs from GitHub, checked weekly. <a href="how.html#vitals">How we read these</a> &middot; <a href="how.html#setup">How setup is read</a></p></section>
   
   <section aria-labelledby="also"><h2 id="also">These also replace</h2><div class="alt-chips"><a href="?alt=Yarn">Yarn<span>1</span></a></div></section></section>
